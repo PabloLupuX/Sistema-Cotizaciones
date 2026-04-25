@@ -1,16 +1,22 @@
 import { NavLink } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Users,
-  Package,
-  FileText,
-  Building,
-  Shield,
-  Lock,
   BarChart3,
+  Building,
+  FileText,
+  LayoutDashboard,
+  Lock,
+  Package,
+  ReceiptText,
   Settings,
+  Shield,
+  Users,
   X,
 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 
 type SidebarProps = {
   isOpen: boolean;
@@ -35,44 +41,40 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
   };
 
   return (
-    <>
-      {isOpen && (
-        <div
-          onClick={onClose}
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm lg:hidden"
-        />
-      )}
-
-      <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen w-72 flex-col border-r border-slate-200 bg-white px-5 py-5 shadow-xl transition-transform duration-300 dark:border-slate-800 dark:bg-slate-950 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
-      >
-        <div className="mb-8 flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-lg font-bold text-white shadow-lg shadow-blue-600/30">
-              C
-            </div>
-
-            <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                CotizaPro
-              </h1>
-              <p className="text-xs text-slate-400">
-                Sistema de cotizaciones
-              </p>
-            </div>
+    <aside
+      className={`fixed left-0 top-0 z-40 flex h-screen w-72 flex-col border-r bg-background px-4 py-5 shadow-xl transition-transform duration-300 dark:border-slate-800 ${
+        isOpen ? "translate-x-0" : "-translate-x-full"
+      }`}
+    >
+      <div className="mb-5 flex items-center justify-between px-1">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25">
+            <ReceiptText className="h-6 w-6" />
           </div>
 
-          <button
-            onClick={onClose}
-            className="rounded-xl p-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
-          >
-            <X size={20} />
-          </button>
+          <div>
+            <h1 className="text-lg font-bold tracking-tight">CotizaPro</h1>
+            <p className="text-xs text-muted-foreground">
+              Sistema de cotizaciones
+            </p>
+          </div>
         </div>
 
-        <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onClose}
+          className="rounded-xl"
+        >
+          <X className="h-5 w-5" />
+        </Button>
+      </div>
+
+      <Separator className="mb-4" />
+
+      <ScrollArea className="flex-1 pr-2">
+        <nav className="space-y-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
 
@@ -82,30 +84,38 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
                 to={item.path}
                 onClick={closeMobile}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                     isActive
-                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/25"
-                      : "text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-900 dark:hover:text-white"
+                      ? "bg-blue-600 text-white shadow-md shadow-blue-600/20"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`
                 }
               >
-                <Icon size={20} strokeWidth={2.2} />
-                <span>{item.label}</span>
+                <Icon className="h-5 w-5" />
+                <span className="truncate">{item.label}</span>
               </NavLink>
             );
           })}
         </nav>
+      </ScrollArea>
 
-        <div className="mt-6 rounded-2xl bg-slate-100 p-4 dark:bg-slate-900">
-          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            Sesión activa
-          </p>
-          <p className="mt-1 truncate text-sm font-bold text-slate-800 dark:text-white">
-            Administrador
-          </p>
+      <Separator className="my-4" />
+
+      <div className="rounded-2xl border bg-muted/40 p-4">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs text-muted-foreground">Sesión activa</p>
+            <p className="mt-1 truncate text-sm font-semibold">
+              Administrador
+            </p>
+          </div>
+
+          <Badge variant="secondary" className="rounded-full">
+            Online
+          </Badge>
         </div>
-      </aside>
-    </>
+      </div>
+    </aside>
   );
 }
 

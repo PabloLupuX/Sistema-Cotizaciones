@@ -2,8 +2,8 @@ import { Copyright } from "lucide-react";
 
 function Footer() {
   return (
-    <footer className="mt-10 flex items-center justify-center gap-2 text-center text-sm text-slate-400">
-      <Copyright size={16} />
+    <footer className="mt-10 flex items-center justify-center gap-2 border-t py-5 text-center text-sm text-muted-foreground">
+      <Copyright className="h-4 w-4" />
       <span>
         {new Date().getFullYear()} CotizaPro. Todos los derechos reservados.
       </span>

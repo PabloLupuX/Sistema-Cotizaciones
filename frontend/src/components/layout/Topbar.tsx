@@ -1,13 +1,24 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
-  Menu,
-  PanelLeftClose,
-  Moon,
-  Sun,
-  Settings,
   LogOut,
+  Menu,
+  Moon,
+  PanelLeftClose,
+  Settings,
+  Sun,
 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 interface TopbarProps {
   sidebarOpen: boolean;
@@ -16,7 +27,6 @@ interface TopbarProps {
 
 function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
   const navigate = useNavigate();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
   const storedUser = localStorage.getItem("user");
@@ -53,75 +63,97 @@ function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
   return (
     <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-4">
-        <button
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
           onClick={onToggleSidebar}
-          className="rounded-2xl bg-white p-3 text-slate-600 shadow-sm hover:bg-slate-50 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+          className="h-11 w-11 rounded-2xl bg-background shadow-sm"
         >
-          {sidebarOpen ? <PanelLeftClose size={22} /> : <Menu size={22} />}
-        </button>
+          {sidebarOpen ? (
+            <PanelLeftClose className="h-5 w-5" />
+          ) : (
+            <Menu className="h-5 w-5" />
+          )}
+        </Button>
 
         <div>
-          <p className="text-sm font-medium text-slate-400">
-            Panel principal
-          </p>
-          <h2 className="text-2xl font-bold text-slate-800 dark:text-white sm:text-3xl">
+          <p className="text-sm text-muted-foreground">Panel principal</p>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
             Dashboard
           </h2>
         </div>
       </div>
 
-      <div className="relative">
-        <button
-          onClick={() => setUserMenuOpen(!userMenuOpen)}
-          className="flex w-full items-center justify-between gap-4 rounded-full bg-white px-5 py-3 shadow-sm dark:bg-slate-900 sm:w-auto"
-        >
-          <div className="text-left sm:text-right">
-            <p className="text-sm font-semibold text-slate-700 dark:text-white">
-              {user?.name || "Usuario"}
-            </p>
-            <p className="text-xs text-slate-400">
-              {user?.role || "Sin rol"}
-            </p>
-          </div>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            className="h-auto justify-between gap-3 rounded-full bg-background px-3 py-2 shadow-sm sm:min-w-56"
+          >
+            <div className="hidden text-right sm:block">
+              <p className="text-sm font-semibold leading-none">
+                {user?.name || "Usuario"}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {user?.role || "Sin rol"}
+              </p>
+            </div>
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 font-bold text-white">
-            {(user?.name || "U").charAt(0).toUpperCase()}
-          </div>
-        </button>
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className="bg-blue-600 font-bold text-white">
+                {(user?.name || "U").charAt(0).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+          </Button>
+        </DropdownMenuTrigger>
 
-        {userMenuOpen && (
-          <div className="absolute right-0 z-50 mt-3 w-64 rounded-3xl bg-white p-3 shadow-xl dark:bg-slate-900">
-            <button
-              onClick={handleToggleDarkMode}
-              className="flex w-full items-center justify-between rounded-2xl px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <span className="flex items-center gap-2">
-                {darkMode ? <Moon size={18} /> : <Sun size={18} />}
-                Modo dark
-              </span>
-              <span>{darkMode ? "Activo" : "Inactivo"}</span>
-            </button>
+        <DropdownMenuContent align="end" className="w-64 rounded-2xl p-2">
+          <DropdownMenuLabel>
+            <div>
+              <p className="text-sm font-semibold">{user?.name || "Usuario"}</p>
+              <p className="text-xs font-normal text-muted-foreground">
+                {user?.role || "Sin rol"}
+              </p>
+            </div>
+          </DropdownMenuLabel>
 
-            <button
-              onClick={() => alert("Configuraciones próximamente")}
-              className="flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
-            >
-              <Settings size={18} />
-              Configuraciones
-            </button>
+          <DropdownMenuSeparator />
 
-            <hr className="my-2 border-slate-100 dark:border-slate-800" />
+          <DropdownMenuItem
+            onClick={handleToggleDarkMode}
+            className="cursor-pointer rounded-xl"
+          >
+            {darkMode ? (
+              <Moon className="mr-2 h-4 w-4" />
+            ) : (
+              <Sun className="mr-2 h-4 w-4" />
+            )}
+            Modo dark
+            <span className="ml-auto text-xs text-muted-foreground">
+              {darkMode ? "Activo" : "Inactivo"}
+            </span>
+          </DropdownMenuItem>
 
-            <button
-              onClick={handleLogout}
-              className="flex w-full items-center gap-2 rounded-2xl px-4 py-3 text-left text-sm font-semibold text-red-500 hover:bg-red-50 dark:hover:bg-red-950"
-            >
-              <LogOut size={18} />
-              Cerrar sesión
-            </button>
-          </div>
-        )}
-      </div>
+          <DropdownMenuItem
+            onClick={() => alert("Configuraciones próximamente")}
+            className="cursor-pointer rounded-xl"
+          >
+            <Settings className="mr-2 h-4 w-4" />
+            Configuraciones
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem
+            onClick={handleLogout}
+            className="cursor-pointer rounded-xl text-red-600 focus:text-red-600"
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Cerrar sesión
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
   );
 }
