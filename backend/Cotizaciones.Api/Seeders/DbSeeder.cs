@@ -23,7 +23,7 @@ namespace Cotizaciones.Api.Seeders
                 var admin = new User
                 {
                     Username = "admin",
-                    Name = "Administrador",
+                    Name = "Pablo Isaac Lupu Garcia",
                     Email = "admin@test.com",
                     BirthDate = new DateTime(1990, 1, 1),
                     DocumentType = "DNI",
@@ -31,7 +31,7 @@ namespace Cotizaciones.Api.Seeders
                     RoleId = 1
                 };
 
-                admin.PasswordHash = passwordService.HashPassword(admin, "123456");
+                admin.PasswordHash = passwordService.HashPassword(admin, "12345678");
 
                 context.Users.Add(admin);
                 await context.SaveChangesAsync();
