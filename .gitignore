@@ -1,0 +1,49 @@
+# ======================
+# FRONTEND (React / Vite)
+# ======================
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+dist-ssr/
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build frontend
+frontend/build/
+
+# ======================
+# BACKEND (.NET)
+# ======================
+backend/bin/
+backend/obj/
+
+# Archivos de usuario (NO subir)
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user  
+
+# ======================
+# ENV (variables sensibles)
+# ======================
+.env
+*.env
+
+# ======================
+# EDITORES / OS
+# ======================
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
