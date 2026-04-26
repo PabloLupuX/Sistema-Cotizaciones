@@ -9,7 +9,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
-import api from "../api/axios";
+import api from "../../api/axios";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -31,15 +31,16 @@ function Login() {
     setLoading(true);
 
     try {
-      const response = await api.post("/auth/login", {
-        identifier,
-        password,
-      });
+const response = await api.post("/auth/login", {
+  identifier,
+  password,
+});
 
-      localStorage.setItem("token", response.data.token);
-      localStorage.setItem("user", JSON.stringify(response.data.user));
+localStorage.setItem("token", response.data.token);
+localStorage.setItem("user", JSON.stringify(response.data.user));
+localStorage.setItem("permissions", JSON.stringify(response.data.permissions));
 
-      navigate("/dashboard");
+navigate("/dashboard");
     } catch (error) {
       setErrorMessage("Usuario o contraseña incorrectos.");
       console.error(error);

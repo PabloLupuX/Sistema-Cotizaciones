@@ -1,0 +1,238 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
+
+import Layout from "@/components/layout/Layout";
+import api from "@/api/axios";
+import { Button } from "@/components/ui/button";
+
+import type { Product, ProductForm } from "./types";
+import { initialProductForm } from "./types";
+
+import ProductsTable from "./components/ProductsTable";
+import ProductFormDialog from "./components/ProductFormModal";
+import DeleteProductDialog from "./components/DeleteProductDialog";
+
+function Products() {
+  const [products, setProducts] = useState<Product[]>([]);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+
+  const [form, setForm] = useState<ProductForm>(initialProductForm);
+  const [search, setSearch] = useState("");
+
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const [open, setOpen] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const getProducts = async () => {
+    setLoading(true);
+
+    try {
+      const response = await api.get("/products", {
+        params: {
+          search,
+          page,
+          perPage: 10,
+        },
+      });
+
+      setProducts(response.data?.data ?? []);
+      setTotalPages(response.data?.totalPages ?? 1);
+    } catch (error) {
+      console.error(error);
+      toast.error("No se pudieron cargar los productos o servicios.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getProducts();
+  }, [page]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1);
+      getProducts();
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const openCreateModal = () => {
+    setEditingProduct(null);
+    setForm(initialProductForm);
+    setOpen(true);
+  };
+
+  const openEditModal = (product: Product) => {
+    setEditingProduct(product);
+
+    setForm({
+      name: product.name,
+      description: product.description ?? "",
+      type: product.type,
+      unit: product.unit,
+      basePrice: product.basePrice,
+      sku: product.sku ?? "",
+      isActive: product.isActive,
+    });
+
+    setOpen(true);
+  };
+
+  const openDeleteModal = (product: Product) => {
+    setProductToDelete(product);
+    setOpenDelete(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) {
+      toast.error("Ingrese el nombre del producto o servicio.");
+      return;
+    }
+
+    if (!form.unit.trim()) {
+      toast.error("Seleccione una unidad.");
+      return;
+    }
+
+    if (Number(form.basePrice) < 0) {
+      toast.error("El precio base no puede ser negativo.");
+      return;
+    }
+
+    setSaving(true);
+
+    toast.loading(
+      editingProduct
+        ? "Actualizando producto o servicio..."
+        : "Creando producto o servicio...",
+      { id: "save-product" }
+    );
+
+    try {
+      const payload = {
+        name: form.name.trim(),
+        description: form.description.trim(),
+        type: form.type,
+        unit: form.unit.trim(),
+        basePrice: Number(form.basePrice),
+        sku: form.sku.trim(),
+        isActive: form.isActive,
+      };
+
+      if (editingProduct) {
+        await api.put(`/products/${editingProduct.id}`, payload);
+
+        toast.success("Producto o servicio actualizado correctamente.", {
+          id: "save-product",
+        });
+      } else {
+        await api.post("/products", payload);
+
+        toast.success("Producto o servicio creado correctamente.", {
+          id: "save-product",
+        });
+      }
+
+      setOpen(false);
+      setEditingProduct(null);
+      setForm(initialProductForm);
+
+      await getProducts();
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message ||
+          "No se pudo guardar el producto o servicio.",
+        { id: "save-product" }
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!productToDelete) return;
+
+    setDeleting(true);
+
+    toast.loading("Desactivando producto o servicio...", {
+      id: "delete-product",
+    });
+
+    try {
+      await api.delete(`/products/${productToDelete.id}`);
+
+      toast.success("Producto o servicio desactivado correctamente.", {
+        id: "delete-product",
+      });
+
+      setOpenDelete(false);
+      setProductToDelete(null);
+
+      await getProducts();
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message ||
+          "No se pudo desactivar el producto o servicio.",
+        { id: "delete-product" }
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Layout
+      title="Productos y servicios"
+      subtitle="Catálogo base para generar cotizaciones"
+    >
+      <div className="mb-6 flex justify-end">
+        <Button onClick={openCreateModal}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nuevo producto/servicio
+        </Button>
+      </div>
+
+      <ProductsTable
+        products={products}
+        search={search}
+        setSearch={setSearch}
+        loading={loading}
+        page={page}
+        totalPages={totalPages}
+        setPage={setPage}
+        onEdit={openEditModal}
+        onDelete={openDeleteModal}
+      />
+
+      <ProductFormDialog
+        open={open}
+        setOpen={setOpen}
+        editingProduct={editingProduct}
+        form={form}
+        setForm={setForm}
+        saving={saving}
+        onSubmit={handleSubmit}
+      />
+
+      <DeleteProductDialog
+        open={openDelete}
+        setOpen={setOpenDelete}
+        product={productToDelete}
+        deleting={deleting}
+        onConfirm={handleConfirmDelete}
+      />
+    </Layout>
+  );
+}
+
+export default Products;

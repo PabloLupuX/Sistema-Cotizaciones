@@ -3,8 +3,18 @@ import { useState } from "react";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 import Footer from "./Footer";
+import { usePresence } from "@/hooks/usePresence";
 
-function Layout({ children }: { children: ReactNode }) {
+function Layout({
+  children,
+  title,
+  subtitle,
+}: {
+  children: ReactNode;
+  title?: string;
+  subtitle?: string;
+}) {
+    usePresence();
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
@@ -30,10 +40,12 @@ function Layout({ children }: { children: ReactNode }) {
         }`}
       >
         <div className="mx-auto flex min-h-screen w-full max-w-[1500px] flex-col px-4 py-5 sm:px-6 lg:px-8">
-          <Topbar
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
-          />
+         <Topbar
+  sidebarOpen={sidebarOpen}
+  onToggleSidebar={() => setSidebarOpen(!sidebarOpen)}
+  title={title}
+  subtitle={subtitle}
+/>
 
           <section className="flex-1">{children}</section>
 

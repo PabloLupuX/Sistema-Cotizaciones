@@ -23,19 +23,56 @@ type SidebarProps = {
   onClose: () => void;
 };
 
+type LoggedUser = {
+  id: number;
+  username: string;
+  name: string;
+  email: string;
+  role: string;
+};
+
 const menuItems = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
-  { label: "Clientes", path: "/clientes", icon: Users },
-  { label: "Productos / Servicios", path: "/items", icon: Package },
-  { label: "Cotizaciones", path: "/cotizaciones", icon: FileText },
-  { label: "Empresas", path: "/empresas", icon: Building },
-  { label: "Usuarios", path: "/usuarios", icon: Lock },
-  { label: "Roles y permisos", path: "/roles", icon: Shield },
-  { label: "Reportes", path: "/reportes", icon: BarChart3 },
-  { label: "Configuración", path: "/configuracion", icon: Settings },
+
+  { label: "Clientes", path: "/clientes", icon: Users, permission: "view_client" },
+  { label: "Productos / Servicios", path: "/products", icon: Package, permission: "view_item" },
+  { label: "Cotizaciones", path: "/cotizaciones", icon: FileText, permission: "view_quote" },
+  { label: "Empresas", path: "/empresas", icon: Building, permission: "view_company" },
+
+  { label: "Usuarios", path: "/users", icon: Lock, permission: "view_user" },
+  { label: "Roles y permisos", path: "/roles", icon: Shield, permission: "view_role" },
+
+  { label: "Reportes", path: "/reportes", icon: BarChart3, permission: "view_report" },
+  { label: "Configuración", path: "/configuracion", icon: Settings, permission: "view_config" },
 ];
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
+const getPermissions = (): string[] => {
+  try {
+    const storedPermissions = localStorage.getItem("permissions");
+    return storedPermissions ? JSON.parse(storedPermissions) : [];
+  } catch {
+    return [];
+  }
+};
+
+const getUser = (): LoggedUser | null => {
+  try {
+    const storedUser = localStorage.getItem("user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    return null;
+  }
+};
+
+const permissions = getPermissions();
+const user = getUser();
+
+  const visibleMenuItems = menuItems.filter((item) => {
+    if (!item.permission) return true;
+    return permissions.includes(item.permission);
+  });
+
   const closeMobile = () => {
     if (window.innerWidth < 1024) onClose();
   };
@@ -75,7 +112,7 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       <ScrollArea className="flex-1 pr-2">
         <nav className="space-y-1">
-          {menuItems.map((item) => {
+          {visibleMenuItems.map((item) => {
             const Icon = item.icon;
 
             return (
@@ -103,10 +140,15 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
 
       <div className="rounded-2xl border bg-muted/40 p-4">
         <div className="flex items-center justify-between gap-2">
-          <div>
+          <div className="min-w-0">
             <p className="text-xs text-muted-foreground">Sesión activa</p>
+
             <p className="mt-1 truncate text-sm font-semibold">
-              Administrador
+              {user?.name ?? "Usuario"}
+            </p>
+
+            <p className="truncate text-xs text-muted-foreground">
+              {user?.role ?? "Sin rol"}
             </p>
           </div>
 
@@ -114,6 +156,8 @@ function Sidebar({ isOpen, onClose }: SidebarProps) {
             Online
           </Badge>
         </div>
+
+
       </div>
     </aside>
   );

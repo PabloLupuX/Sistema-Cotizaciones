@@ -23,9 +23,11 @@ import {
 interface TopbarProps {
   sidebarOpen: boolean;
   onToggleSidebar: () => void;
+  title?: string;
+  subtitle?: string;
 }
 
-function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
+function Topbar({ sidebarOpen, onToggleSidebar, title, subtitle }: TopbarProps){
   const navigate = useNavigate();
   const [darkMode, setDarkMode] = useState(false);
 
@@ -78,10 +80,13 @@ function Topbar({ sidebarOpen, onToggleSidebar }: TopbarProps) {
         </Button>
 
         <div>
-          <p className="text-sm text-muted-foreground">Panel principal</p>
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Dashboard
-          </h2>
+       <p className="text-sm text-muted-foreground">
+  {subtitle || "Panel principal"}
+</p>
+
+<h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+  {title || "Dashboard"}
+</h2>
         </div>
       </div>
 

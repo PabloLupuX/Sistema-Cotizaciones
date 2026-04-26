@@ -1,0 +1,139 @@
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Plus } from "lucide-react";
+
+import Layout from "@/components/layout/Layout";
+import api from "@/api/axios";
+import { Button } from "@/components/ui/button";
+
+import type { Role, RoleForm, Permission } from "./types";
+import { initialRoleForm } from "./types";
+import RolesTable from "./components/RolesTable";
+import RoleFormDialog from "./components/RoleFormDialog";
+
+function Roles() {
+  const [roles, setRoles] = useState<Role[]>([]);
+  const [permissions, setPermissions] = useState<Permission[]>([]);
+
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [open, setOpen] = useState(false);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
+  const [form, setForm] = useState<RoleForm>(initialRoleForm);
+
+  const getRoles = async () => {
+    setLoading(true);
+
+    try {
+      const response = await api.get("/roles");
+      setRoles(response.data ?? []);
+    } catch (error) {
+      console.error(error);
+      toast.error("No se pudieron cargar los roles.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getPermissions = async () => {
+    try {
+      const response = await api.get("/roles/permissions");
+      setPermissions(response.data ?? []);
+    } catch (error) {
+      console.error(error);
+      toast.error("No se pudieron cargar los permisos.");
+    }
+  };
+
+  useEffect(() => {
+    getRoles();
+    getPermissions();
+  }, []);
+
+  const openCreateModal = () => {
+    setEditingRole(null);
+    setForm(initialRoleForm);
+    setOpen(true);
+  };
+
+  const openEditModal = (role: Role) => {
+    setEditingRole(role);
+    setForm({
+      name: role.name,
+      permissionIds: role.permissions.map((permission) => permission.id),
+    });
+    setOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    if (!form.name.trim()) {
+      toast.error("Ingrese el nombre del rol.");
+      return;
+    }
+
+    setSaving(true);
+
+    toast.loading(editingRole ? "Actualizando rol..." : "Creando rol...", {
+      id: "save-role",
+    });
+
+    try {
+      const payload = {
+        name: form.name.trim().toUpperCase(),
+        permissionIds: form.permissionIds,
+      };
+
+      if (editingRole) {
+        await api.put(`/roles/${editingRole.id}`, payload);
+
+        toast.success("Rol actualizado correctamente.", {
+          id: "save-role",
+        });
+      } else {
+        await api.post("/roles", payload);
+
+        toast.success("Rol creado correctamente.", {
+          id: "save-role",
+        });
+      }
+
+      setOpen(false);
+      setEditingRole(null);
+      setForm(initialRoleForm);
+      await getRoles();
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "No se pudo guardar el rol.", {
+        id: "save-role",
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Layout title="Roles y permisos" subtitle="Gestión de accesos del sistema">
+      <div className="mb-6 flex justify-end">
+        <Button onClick={openCreateModal}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nuevo rol
+        </Button>
+      </div>
+
+      <RolesTable roles={roles} loading={loading} onEdit={openEditModal} />
+
+      <RoleFormDialog
+        open={open}
+        setOpen={setOpen}
+        editingRole={editingRole}
+        form={form}
+        setForm={setForm}
+        permissions={permissions}
+        saving={saving}
+        onSubmit={handleSubmit}
+      />
+    </Layout>
+  );
+}
+
+export default Roles;

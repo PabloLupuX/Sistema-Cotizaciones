@@ -1,35 +1,78 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Login from "./pages/Login";
-import Dashboard from "./pages/Dashboard";
+
+import Login from "./pages/auth/Login";
+import Dashboard from "./pages/panel/Dashboard";
+import Users from "./pages/panel/users/Users";
+import Roles from "./pages/panel/roles/Roles";
+
 import PrivateRoute from "./routes/PrivateRoute";
+import PermissionRoute from "./routes/PermissionRoute";
 
 import NotFound from "./pages/errors/NotFound";
 import Forbidden from "./pages/errors/Forbidden";
 import Unauthorized from "./pages/errors/Unauthorized";
 
+import Products from "./pages/panel/products/Products";
+
+import { Toaster } from "sonner";
+
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
+    <>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<Login />} />
 
-        <Route path="/401" element={<Unauthorized />} />
-        <Route path="/403" element={<Forbidden />} />
+          <Route path="/401" element={<Unauthorized />} />
+          <Route path="/403" element={<Forbidden />} />
 
-        <Route
-          path="/dashboard"
-          element={
-            <PrivateRoute>
-              <Dashboard />
-            </PrivateRoute>
-          }
-        />
+          <Route
+            path="/dashboard"
+            element={
+              <PrivateRoute>
+                <Dashboard />
+              </PrivateRoute>
+            }
+          />
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/users"
+            element={
+              <PrivateRoute>
+                <PermissionRoute permission="view_user">
+                  <Users />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+          <Route
+  path="/products"
+  element={
+    <PrivateRoute>
+      <Products />
+    </PrivateRoute>
+  }
+/>
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+          <Route
+            path="/roles"
+            element={
+              <PrivateRoute>
+                <PermissionRoute permission="view_role">
+                  <Roles />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </BrowserRouter>
+
+      <Toaster richColors position="top-right" />
+    </>
   );
 }
 
