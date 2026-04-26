@@ -14,9 +14,7 @@ namespace Cotizaciones.Api.Seeders
             var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             var passwordService = scope.ServiceProvider.GetRequiredService<PasswordService>();
 
-            await context.Database.MigrateAsync();
-
-            var adminExists = await context.Users.AnyAsync(u => u.Username == "admin");
+            var adminExists = await context.Users.AnyAsync(u => u.Id == 1);
 
             if (!adminExists)
             {
@@ -24,7 +22,7 @@ namespace Cotizaciones.Api.Seeders
                 {
                     Username = "admin",
                     Name = "Pablo Isaac Lupu Garcia",
-                    Email = "admin@test.com",
+                    Email = "pablolupux@gmail.com",
                     BirthDate = new DateTime(1990, 1, 1),
                     DocumentType = "DNI",
                     DocumentNumber = "76440321",

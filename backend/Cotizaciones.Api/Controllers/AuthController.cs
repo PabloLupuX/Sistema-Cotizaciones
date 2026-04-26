@@ -73,18 +73,31 @@ namespace Cotizaciones.Api.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto dto)
         {
+            var identifier = dto.Identifier.Trim();
+            var password = dto.Password.Trim();
+
             var user = await _context.Users
                 .Include(u => u.Role)
+                    .ThenInclude(r => r.RolePermissions)
+                        .ThenInclude(rp => rp.Permission)
                 .FirstOrDefaultAsync(u =>
-                    u.Email == dto.Identifier || u.Username == dto.Identifier);
+                    u.Email == identifier || u.Username == identifier);
 
             if (user == null)
                 return Unauthorized("Credenciales incorrectas.");
 
-            var validPassword = _passwordService.VerifyPassword(user, dto.Password, user.PasswordHash);
+            var validPassword = _passwordService.VerifyPassword(
+                user,
+                password,
+                user.PasswordHash
+            );
 
             if (!validPassword)
                 return Unauthorized("Credenciales incorrectas.");
+
+            var permissions = user.Role.RolePermissions
+                .Select(rp => rp.Permission.Name)
+                .ToList();
 
             var token = GenerateJwtToken(user);
 
@@ -97,25 +110,30 @@ namespace Cotizaciones.Api.Controllers
                     user.Username,
                     user.Name,
                     user.Email,
-                    Role = user.Role.Name
-                }
+                    role = user.Role.Name
+                },
+                permissions
             });
         }
-
         private string GenerateJwtToken(User user)
         {
             var key = _configuration["Jwt:Key"]!;
             var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key));
             var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-            var claims = new[]
+            var claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Name, user.Name),
+        new Claim("username", user.Username),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role.Name)
+    };
+
+            foreach (var permission in user.Role.RolePermissions.Select(rp => rp.Permission.Name))
             {
-                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.Name),
-                new Claim("username", user.Username),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role.Name)
-            };
+                claims.Add(new Claim("permission", permission));
+            }
 
             var expiresInMinutes = Convert.ToDouble(_configuration["Jwt:ExpiresInMinutes"]);
 

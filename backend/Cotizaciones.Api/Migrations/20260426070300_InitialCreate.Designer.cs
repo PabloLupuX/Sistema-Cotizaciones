@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace Cotizaciones.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260425061331_InitialCreate")]
+    [Migration("20260426070300_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
@@ -82,32 +82,137 @@ namespace Cotizaciones.Api.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "create_user"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Name = "delete_user"
-                        },
-                        new
-                        {
-                            Id = 3,
                             Name = "view_user"
                         },
                         new
                         {
+                            Id = 2,
+                            Name = "create_user"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "edit_user"
+                        },
+                        new
+                        {
                             Id = 4,
-                            Name = "create_quote"
+                            Name = "delete_user"
                         },
                         new
                         {
                             Id = 5,
-                            Name = "edit_quote"
+                            Name = "view_client"
                         },
                         new
                         {
                             Id = 6,
+                            Name = "create_client"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "edit_client"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "delete_client"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "view_item"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "create_item"
+                        },
+                        new
+                        {
+                            Id = 11,
+                            Name = "edit_item"
+                        },
+                        new
+                        {
+                            Id = 12,
+                            Name = "delete_item"
+                        },
+                        new
+                        {
+                            Id = 13,
+                            Name = "view_quote"
+                        },
+                        new
+                        {
+                            Id = 14,
+                            Name = "create_quote"
+                        },
+                        new
+                        {
+                            Id = 15,
+                            Name = "edit_quote"
+                        },
+                        new
+                        {
+                            Id = 16,
                             Name = "delete_quote"
+                        },
+                        new
+                        {
+                            Id = 17,
+                            Name = "view_company"
+                        },
+                        new
+                        {
+                            Id = 18,
+                            Name = "create_company"
+                        },
+                        new
+                        {
+                            Id = 19,
+                            Name = "edit_company"
+                        },
+                        new
+                        {
+                            Id = 20,
+                            Name = "delete_company"
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Name = "view_role"
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Name = "create_role"
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Name = "edit_role"
+                        },
+                        new
+                        {
+                            Id = 24,
+                            Name = "delete_role"
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Name = "view_report"
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Name = "view_config"
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Name = "edit_config"
                         });
                 });
 
@@ -187,18 +292,128 @@ namespace Cotizaciones.Api.Migrations
                         },
                         new
                         {
-                            RoleId = 2,
-                            PermissionId = 3
+                            RoleId = 1,
+                            PermissionId = 7
                         },
                         new
                         {
-                            RoleId = 2,
-                            PermissionId = 4
+                            RoleId = 1,
+                            PermissionId = 8
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 9
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 10
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 11
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 12
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 14
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 15
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 16
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 17
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 18
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 19
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 20
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 21
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 22
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 23
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 24
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 25
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 26
+                        },
+                        new
+                        {
+                            RoleId = 1,
+                            PermissionId = 27
                         },
                         new
                         {
                             RoleId = 2,
                             PermissionId = 5
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 13
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 14
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 15
                         });
                 });
 
@@ -250,13 +465,13 @@ namespace Cotizaciones.Api.Migrations
             modelBuilder.Entity("Cotizaciones.Api.Models.RolePermission", b =>
                 {
                     b.HasOne("Cotizaciones.Api.Models.Permission", "Permission")
-                        .WithMany()
+                        .WithMany("RolePermissions")
                         .HasForeignKey("PermissionId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Cotizaciones.Api.Models.Role", "Role")
-                        .WithMany()
+                        .WithMany("RolePermissions")
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -277,8 +492,15 @@ namespace Cotizaciones.Api.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("Cotizaciones.Api.Models.Permission", b =>
+                {
+                    b.Navigation("RolePermissions");
+                });
+
             modelBuilder.Entity("Cotizaciones.Api.Models.Role", b =>
                 {
+                    b.Navigation("RolePermissions");
+
                     b.Navigation("Users");
                 });
 #pragma warning restore 612, 618

@@ -15,7 +15,9 @@ namespace Cotizaciones.Api.Services
         public bool VerifyPassword(User user, string password, string hash)
         {
             var result = _hasher.VerifyHashedPassword(user, hash, password);
-            return result == PasswordVerificationResult.Success;
+
+            return result == PasswordVerificationResult.Success ||
+                   result == PasswordVerificationResult.SuccessRehashNeeded;
         }
     }
 }
