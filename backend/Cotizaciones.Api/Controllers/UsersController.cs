@@ -33,7 +33,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetUsers(
+        public async Task<IActionResult> GetUsers( //LISTAR USERS
             [FromQuery] string? search,
             [FromQuery] int? roleId,
             [FromQuery] string? documentType,
@@ -42,6 +42,7 @@ namespace Cotizaciones.Api.Controllers
             [FromQuery] int page = 1,
             [FromQuery] int perPage = 10
         )
+        //PARTE DE PAGINACION
         {
             _logger.LogInformation("Listando usuarios. Search: {Search}, RoleId: {RoleId}, DocumentType: {DocumentType}, Page: {Page}, PerPage: {PerPage}",
                 search, roleId, documentType, page, perPage);
@@ -50,10 +51,10 @@ namespace Cotizaciones.Api.Controllers
             if (perPage <= 0) perPage = 10;
             if (perPage > 100) perPage = 100;
 
-            var query = _context.Users
+            var query = _context.Users //TRAE USUARIOS + SU ROL
                 .Include(u => u.Role)
-                .AsQueryable();
-
+                .AsQueryable(); //
+            //FILTRO DE BUSQUEDA
             if (!string.IsNullOrWhiteSpace(search))
             {
                 search = search.Trim().ToLower();
@@ -64,14 +65,16 @@ namespace Cotizaciones.Api.Controllers
                     u.Email.ToLower().Contains(search) ||
                     u.DocumentNumber.ToLower().Contains(search)
                 );
-            }
-
+            }//
+            //FILTROS OPCIONALES
             if (roleId.HasValue)
                 query = query.Where(u => u.RoleId == roleId.Value);
 
             if (!string.IsNullOrWhiteSpace(documentType))
                 query = query.Where(u => u.DocumentType == documentType);
 
+            //
+            //ORDENAMIENTO ASC Y DESC
             query = sortBy?.ToLower() switch
             {
                 "name" => sortDirection == "asc" ? query.OrderBy(u => u.Name) : query.OrderByDescending(u => u.Name),
@@ -80,13 +83,13 @@ namespace Cotizaciones.Api.Controllers
                 "role" => sortDirection == "asc" ? query.OrderBy(u => u.Role.Name) : query.OrderByDescending(u => u.Role.Name),
                 _ => sortDirection == "asc" ? query.OrderBy(u => u.Id) : query.OrderByDescending(u => u.Id)
             };
-
+            //
             var total = await query.CountAsync();
-
+            //PAGINACION
             var users = await query
                 .Skip((page - 1) * perPage)
                 .Take(perPage)
-                .Select(u => new UserResponseDto
+                .Select(u => new UserResponseDto //DTO (NO DEVUELVE LA ENTIDAD COMPLETA)
                 {
                     Id = u.Id,
                     Username = u.Username,
@@ -97,7 +100,8 @@ namespace Cotizaciones.Api.Controllers
                     DocumentNumber = u.DocumentNumber,
                     RoleId = u.RoleId,
                     RoleName = u.Role.Name,
-                    IsOnline = UserPresenceHub.IsUserOnline(u.Id)
+                    IsActive = u.IsActive,
+                    IsOnline = UserPresenceHub.IsUserOnline(u.Id) //ESTADO ONLINE
                 })
                 .ToListAsync();
 
@@ -115,8 +119,8 @@ namespace Cotizaciones.Api.Controllers
                 }
             });
         }
-
-        [HttpGet("{id:int}")]
+        //OBTENER USUARIO
+        [HttpGet("{id:int}")] //BUSCA POR ID, SI NO EXISTE (ERROR: 404)
         public async Task<IActionResult> GetUser(int id)
         {
             _logger.LogInformation("Buscando usuario con ID: {UserId}", id);
@@ -135,6 +139,7 @@ namespace Cotizaciones.Api.Controllers
                     DocumentNumber = u.DocumentNumber,
                     RoleId = u.RoleId,
                     RoleName = u.Role.Name,
+                    IsActive = u.IsActive,
                     IsOnline = UserPresenceHub.IsUserOnline(u.Id)
                 })
                 .FirstOrDefaultAsync();
@@ -147,13 +152,13 @@ namespace Cotizaciones.Api.Controllers
 
             return Ok(user);
         }
-
+        //CREAR USUARIO
         [HttpPost]
         public async Task<IActionResult> CreateUser(CreateUserDto dto)
         {
             _logger.LogInformation("Creando usuario: {Username}, Email: {Email}", dto.Username, dto.Email);
 
-            var exists = await _context.Users.AnyAsync(u =>
+            var exists = await _context.Users.AnyAsync(u => //VALIDACIONES AnyAsync (VERIFICA DUPLICADOS)
                 u.Username == dto.Username ||
                 u.Email == dto.Email ||
                 u.DocumentNumber == dto.DocumentNumber
@@ -173,7 +178,7 @@ namespace Cotizaciones.Api.Controllers
                 return BadRequest(new { message = "El rol seleccionado no existe." });
             }
 
-            var user = new User
+            var user = new User //Crear objeto
             {
                 Username = dto.Username.Trim(),
                 Name = dto.Name.Trim(),
@@ -181,13 +186,14 @@ namespace Cotizaciones.Api.Controllers
                 BirthDate = dto.BirthDate,
                 DocumentType = dto.DocumentType.Trim(),
                 DocumentNumber = dto.DocumentNumber.Trim(),
-                RoleId = dto.RoleId
+                RoleId = dto.RoleId,
+                IsActive = dto.IsActive,
             };
-
+            //Hashear contraseña
             user.PasswordHash = _passwordService.HashPassword(user, dto.Password);
 
             _context.Users.Add(user);
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(); //Guardar
 
             _logger.LogInformation("Usuario creado correctamente. ID: {UserId}", user.Id);
 
@@ -197,7 +203,7 @@ namespace Cotizaciones.Api.Controllers
                 id = user.Id
             });
         }
-
+        //ACTUALIZAR
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateUser(int id, UpdateUserDto dto)
         {
@@ -221,8 +227,17 @@ namespace Cotizaciones.Api.Controllers
             user.DocumentType = dto.DocumentType.Trim();
             user.DocumentNumber = dto.DocumentNumber.Trim();
             user.RoleId = dto.RoleId;
+            bool wasActive = user.IsActive;
 
-            if (!string.IsNullOrWhiteSpace(dto.Password))
+            user.IsActive = dto.IsActive;
+
+            // 🚨 Si pasa de activo → inactivo
+            if (wasActive && !user.IsActive)
+            {
+                await UserPresenceHub.ForceLogoutUser(id, _hubContext);
+            }
+
+            if (!string.IsNullOrWhiteSpace(dto.Password)) //CONTRASEÑA OPCIONAL
             {
                 var oldHash = user.PasswordHash;
 
@@ -242,7 +257,7 @@ namespace Cotizaciones.Api.Controllers
 
             return Ok(new { message = "Usuario actualizado correctamente." });
         }
-
+        //CAMBIAR PASSWORD
         [HttpPatch("{id:int}/password")]
         public async Task<IActionResult> ChangePassword(int id, ChangePasswordDto dto)
         {
@@ -268,7 +283,7 @@ namespace Cotizaciones.Api.Controllers
 
             return Ok(new { message = "Contraseña actualizada correctamente." });
         }
-
+        //ELIMINAR
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
@@ -281,7 +296,7 @@ namespace Cotizaciones.Api.Controllers
                 return NotFound(new { message = "Usuario no encontrado." });
             }
 
-            if (id == 1)
+            if (id == 1) //NO SE PUEDE ELIMINAR EL ADMIN PRINCIPAL
             {
                 return BadRequest(new
                 {
@@ -289,12 +304,39 @@ namespace Cotizaciones.Api.Controllers
                 });
             }
 
-            await UserPresenceHub.ForceLogoutUser(id, _hubContext);
+            await UserPresenceHub.ForceLogoutUser(id, _hubContext); //FORZAR LOGAUT EN TIEMPO
 
             _context.Users.Remove(user);
             await _context.SaveChangesAsync();
 
             return Ok(new { message = "Usuario eliminado correctamente." });
+        }
+        [HttpPatch("{id:int}/status")]
+        public async Task<IActionResult> ToggleUserStatus(int id)
+        {
+            var user = await _context.Users.FindAsync(id);
+
+            if (user == null)
+                return NotFound(new { message = "Usuario no encontrado." });
+
+            if (id == 1)
+                return BadRequest(new { message = "No se puede desactivar el administrador principal." });
+
+            user.IsActive = !user.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            // 🚨 Si lo desactivas → lo botamos del sistema
+            if (!user.IsActive)
+            {
+                await UserPresenceHub.ForceLogoutUser(id, _hubContext);
+            }
+
+            return Ok(new
+            {
+                message = user.IsActive ? "Usuario activado." : "Usuario desactivado.",
+                isActive = user.IsActive
+            });
         }
     }
 }

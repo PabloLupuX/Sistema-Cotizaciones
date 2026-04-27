@@ -28,6 +28,9 @@ namespace Cotizaciones.Api.DTOs.Users
         [JsonPropertyName("documentNumber")]
         public string DocumentNumber { get; set; } = null!;
 
+        [JsonPropertyName("isActive")]
+        public bool IsActive { get; set; }
+        
         [Required]
         [JsonPropertyName("roleId")]
         public int RoleId { get; set; }

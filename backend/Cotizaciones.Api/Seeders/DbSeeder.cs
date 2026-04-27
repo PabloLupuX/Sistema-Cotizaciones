@@ -34,6 +34,24 @@ namespace Cotizaciones.Api.Seeders
                 context.Users.Add(admin);
                 await context.SaveChangesAsync();
             }
+            // Karin user
+            var karinExists = await context.Users.AnyAsync(u => u.Id == 2);
+            if (!karinExists)
+            {
+                var karin = new User
+                {
+                    Username = "KCHOZOSA27",
+                    Name = "Karin Hair Chozo Santamaria",
+                    Email = "karinsntmr@gmail.com",
+                    BirthDate = new DateTime(2003, 6, 27),
+                    DocumentType = "DNI",
+                    DocumentNumber = "77424596",
+                    RoleId = 1
+                };
+                karin.PasswordHash = passwordService.HashPassword(karin, "12345678");
+                context.Users.Add(karin);
+                await context.SaveChangesAsync();
+            }
         }
     }
 }

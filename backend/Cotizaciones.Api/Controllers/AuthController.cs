@@ -85,7 +85,10 @@ namespace Cotizaciones.Api.Controllers
 
             if (user == null)
                 return Unauthorized("Credenciales incorrectas.");
-
+            if (!user.IsActive)
+            {
+                return Unauthorized(new { message = "Usuario desactivado." });
+            }
             var validPassword = _passwordService.VerifyPassword(
                 user,
                 password,

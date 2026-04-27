@@ -56,6 +56,24 @@ function Users() {
     };
   }, []);
 
+  useEffect(() => {
+  const handleForceLogout = () => {
+    toast.error("Tu sesión ha sido cerrada.");
+
+    // limpiar token
+    localStorage.removeItem("token");
+
+    // redirigir al login
+    window.location.href = "/login";
+  };
+
+  window.addEventListener("ForceLogout", handleForceLogout);
+
+  return () => {
+    window.removeEventListener("ForceLogout", handleForceLogout);
+  };
+}, []);
+
   const getUsers = async (currentPage = page) => {
     setLoading(true);
 
@@ -87,10 +105,12 @@ function Users() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getRoles();
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getUsers(page);
   }, [page]);
 
@@ -120,6 +140,7 @@ function Users() {
       documentType: user.documentType,
       documentNumber: user.documentNumber,
       roleId: user.roleId,
+      isActive: user.isActive,
     });
 
     setFormOpen(true);
@@ -134,6 +155,7 @@ const handleSubmit = async () => {
   setSaving(true);
 
   try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const payload: any = {
       username: form.username.trim(),
       name: form.name.trim(),
@@ -142,6 +164,7 @@ const handleSubmit = async () => {
       documentType: form.documentType,
       documentNumber: form.documentNumber.trim(),
       roleId: form.roleId,
+      isActive: form.isActive,
     };
 
     if (form.password.trim()) {
@@ -167,6 +190,7 @@ const handleSubmit = async () => {
 
     setFormOpen(false);
     await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     toast.error(
       error.response?.data?.message || "No se pudo guardar el usuario.",
@@ -178,7 +202,36 @@ const handleSubmit = async () => {
     setSaving(false);
   }
 };
+const handleDeactivate = async () => {
+  if (!deletingUser) return;
 
+  setSaving(true);
+
+  toast.loading("Cambiando estado...", {
+    id: "status-user",
+  });
+
+  try {
+    await api.patch(`/users/${deletingUser.id}/status`);
+
+    toast.success("Estado actualizado.", {
+      id: "status-user",
+    });
+
+    setDeleteOpen(false);
+    setDeletingUser(null);
+
+    await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    toast.error(
+      error.response?.data?.message || "No se pudo cambiar el estado.",
+      { id: "status-user" }
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 const handleDelete = async () => {
   if (!deletingUser) return;
 
@@ -199,6 +252,7 @@ const handleDelete = async () => {
     setDeletingUser(null);
 
     await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     toast.error(error.response?.data?.message || "No se pudo eliminar el usuario.", {
       id: "delete-user",
@@ -247,6 +301,7 @@ const handleDelete = async () => {
         user={deletingUser}
         saving={saving}
         onConfirm={handleDelete}
+        onDeactivate={handleDeactivate}
       />
     </Layout>
   );
