@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import api from "@/api/axios";
 import { Eye, EyeOff } from "lucide-react";
-
+import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -434,6 +434,15 @@ const handleSubmit = () => {
                   El rol del administrador principal no se puede modificar.
                 </p>
               )}
+            </div>
+            <div className="flex items-center gap-2 pt-2">
+              <Checkbox
+                checked={form.isActive}
+                onCheckedChange={(checked) =>
+                  setForm({ ...form, isActive: Boolean(checked) })
+                }
+              />
+              <Label>Usuario activo</Label>
             </div>
           </section>
         </div>

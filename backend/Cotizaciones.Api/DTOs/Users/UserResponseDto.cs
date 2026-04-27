@@ -12,5 +12,6 @@
         public int RoleId { get; set; }
         public string RoleName { get; set; } = null!;
         public bool IsOnline { get; set; }
+       public bool IsActive { get; set; }
     }
 }

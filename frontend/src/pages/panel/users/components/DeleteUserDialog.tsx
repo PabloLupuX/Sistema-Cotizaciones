@@ -17,9 +17,10 @@ type Props = {
   user: User | null;
   saving: boolean;
   onConfirm: () => void;
+  onDeactivate: () => void;
 };
 
-function DeleteUserDialog({ open, setOpen, user, saving, onConfirm }: Props) {
+function DeleteUserDialog({ open, setOpen, user, saving, onConfirm, onDeactivate }: Props) {
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
       <AlertDialogContent>
@@ -34,16 +35,33 @@ function DeleteUserDialog({ open, setOpen, user, saving, onConfirm }: Props) {
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={saving}>Cancelar</AlertDialogCancel>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={saving}>
+              Cancelar
+            </AlertDialogCancel>
 
-          <Button variant="destructive" onClick={onConfirm} disabled={saving}>
-            {saving ? "Eliminando..." : "Eliminar"}
-          </Button>
-        </AlertDialogFooter>
+            <Button
+              variant="secondary"
+              onClick={onDeactivate}
+              disabled={saving}
+            >
+              {saving ? "Procesando..." : "Desactivar"}
+            </Button>
+
+            <Button
+              variant="destructive"
+              onClick={onConfirm}
+              disabled={saving}
+            >
+              {saving ? "Eliminando..." : "Eliminar"}
+            </Button>
+          </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
 
 export default DeleteUserDialog;
+
+
+//FALTA PONER QUE EN ESTE CASO CUANDO YO EDITE O ACTUALICE SI EN ESTE CASO DESACTIVO EL ESTADO Y LO PASO A INACTIVO DEBERIA TAMBIEN EL ONLINE PASAR A DESCONECTADO.

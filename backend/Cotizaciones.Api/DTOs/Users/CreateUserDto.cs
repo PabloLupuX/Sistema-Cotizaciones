@@ -26,5 +26,6 @@ namespace Cotizaciones.Api.DTOs.Users
 
         [Required]
         public int RoleId { get; set; }
+        public bool IsActive { get; set; } = true;
     }
 }

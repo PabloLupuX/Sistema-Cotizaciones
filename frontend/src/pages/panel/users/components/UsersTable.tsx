@@ -73,6 +73,7 @@ function UsersTable({
                 <TableHead>Nombre / Documento</TableHead>
                 <TableHead>Correo</TableHead>
                 <TableHead>Estado</TableHead>
+                <TableHead>Online</TableHead>
                 <TableHead>Rol</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
@@ -144,13 +145,13 @@ function UsersTable({
                       <TableCell>{user.email}</TableCell>
 
                       <TableCell>
-                        <Badge
-                          className={
-                            user.isOnline
-                              ? "rounded-full bg-green-100 text-green-700 hover:bg-green-100"
-                              : "rounded-full bg-slate-100 text-slate-500 hover:bg-slate-100"
-                          }
-                        >
+                        <Badge className={user.isActive ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}>
+                          {user.isActive ? "Activo" : "Inactivo"}
+                        </Badge>
+                      </TableCell>
+
+                      <TableCell>
+                        <Badge className={user.isOnline ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}>
                           {user.isOnline ? "Conectado" : "Desconectado"}
                         </Badge>
                       </TableCell>

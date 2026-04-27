@@ -9,6 +9,7 @@ export type User = {
   roleId: number;
   roleName: string;
   isOnline: boolean;
+  isActive: boolean;
 };
 
 export type UserForm = {
@@ -20,6 +21,7 @@ export type UserForm = {
     documentType: string;
     documentNumber: string;
     roleId: number;
+    isActive: boolean;
 };
 
 export const initialUserForm: UserForm = {
@@ -31,6 +33,7 @@ export const initialUserForm: UserForm = {
     documentType: "DNI",
     documentNumber: "",
     roleId: 0,
+    isActive: true,
 };
 
 export type Role = {
