@@ -10,7 +10,7 @@ import type { Product, ProductForm } from "./types";
 import { initialProductForm } from "./types";
 
 import ProductsTable from "./components/ProductsTable";
-import ProductFormDialog from "./components/ProductFormModal";
+import ProductFormDialog from "./components/ProductFormDialog";
 import DeleteProductDialog from "./components/DeleteProductDialog";
 
 function Products() {

@@ -34,7 +34,7 @@ type LoggedUser = {
 const menuItems = [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
 
-  { label: "Clientes", path: "/clientes", icon: Users, permission: "view_client" },
+  { label: "Clientes", path: "/clients", icon: Users, permission: "view_client" },
   { label: "Productos / Servicios", path: "/products", icon: Package, permission: "view_item" },
   { label: "Cotizaciones", path: "/cotizaciones", icon: FileText, permission: "view_quote" },
 

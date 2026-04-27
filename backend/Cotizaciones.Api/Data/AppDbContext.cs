@@ -21,6 +21,48 @@ namespace Cotizaciones.Api.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Client>(entity =>
+            {
+                entity.HasIndex(c => new { c.DocumentType, c.DocumentNumber })
+                    .IsUnique();
+
+                entity.Property(c => c.ClientType)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(c => c.DocumentType)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(c => c.DocumentNumber)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(c => c.FirstName)
+                    .HasMaxLength(100);
+
+                entity.Property(c => c.LastName)
+                    .HasMaxLength(100);
+
+                entity.Property(c => c.BusinessName)
+                    .HasMaxLength(200);
+
+                entity.Property(c => c.TradeName)
+                    .HasMaxLength(150);
+
+                entity.Property(c => c.Phone)
+                    .HasMaxLength(20);
+
+                entity.Property(c => c.Email)
+                    .HasMaxLength(150);
+
+                entity.Property(c => c.Address)
+                    .HasMaxLength(250);
+
+                entity.Ignore(c => c.FullName);
+            });
+
+
             modelBuilder.Entity<RolePermission>()
                 .HasKey(rp => new { rp.RoleId, rp.PermissionId });
 

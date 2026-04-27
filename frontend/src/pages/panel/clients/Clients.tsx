@@ -1,0 +1,206 @@
+import { useEffect, useState } from "react";
+import Layout from "@/components/layout/Layout";
+import api from "@/api/axios";
+
+import { Button } from "@/components/ui/button";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
+
+import type { Client, ClientForm } from "./types";
+import { initialClientForm } from "./types";
+
+import ClientsTable from "./components/ClientsTable";
+import ClientFormDialog from "./components/ClientFormDialog";
+import DeleteClientDialog from "./components/DeleteClientDialog";
+
+function Clients() {
+  const [clients, setClients] = useState<Client[]>([]);
+  const [search, setSearch] = useState("");
+
+  const [page, setPage] = useState(1);
+  const [perPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const [editingClient, setEditingClient] = useState<Client | null>(null);
+  const [selectedClient, setSelectedClient] = useState<Client | null>(null);
+
+  const [form, setForm] = useState<ClientForm>(initialClientForm);
+
+  const loadClients = async () => {
+    try {
+      setLoading(true);
+
+      const response = await api.get("/clients", {
+        params: {
+          search,
+          page,
+          perPage,
+        },
+      });
+
+      setClients(response.data?.data ?? []);
+      setTotalPages(response.data?.totalPages ?? 1);
+    } catch {
+      toast.error("Error al cargar los clientes");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadClients();
+  }, [page]);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setPage(1);
+      loadClients();
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [search]);
+
+  const openCreate = () => {
+    setEditingClient(null);
+    setForm(initialClientForm);
+    setFormOpen(true);
+  };
+
+  const openEdit = (client: Client) => {
+    setEditingClient(client);
+
+    setForm({
+      clientType: client.clientType,
+      documentType: client.documentType,
+      documentNumber: client.documentNumber ?? "",
+
+      firstName: client.firstName ?? "",
+      lastName: client.lastName ?? "",
+
+      businessName: client.businessName ?? "",
+      tradeName: client.tradeName ?? "",
+
+      phone: client.phone ?? "",
+      email: client.email ?? "",
+      address: client.address ?? "",
+    });
+
+    setFormOpen(true);
+  };
+
+  const openDelete = (client: Client) => {
+    setSelectedClient(client);
+    setDeleteOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    try {
+      setSaving(true);
+
+      const payload = {
+        ...form,
+        documentNumber: form.documentNumber.trim(),
+        firstName: form.clientType === "PERSON" ? form.firstName.trim() : null,
+        lastName: form.clientType === "PERSON" ? form.lastName.trim() : null,
+        businessName:
+          form.clientType === "COMPANY" ? form.businessName.trim() : null,
+        tradeName: form.clientType === "COMPANY" ? form.tradeName.trim() : null,
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        address: form.address.trim(),
+      };
+
+      if (editingClient) {
+        await api.put(`/clients/${editingClient.id}`, payload);
+        toast.success("Cliente actualizado correctamente");
+      } else {
+        await api.post("/clients", payload);
+        toast.success("Cliente registrado correctamente");
+      }
+
+      setFormOpen(false);
+      setEditingClient(null);
+      setForm(initialClientForm);
+
+      await loadClients();
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message ?? "Error al guardar el cliente"
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    if (!selectedClient) return;
+
+    try {
+      setSaving(true);
+      await api.delete(`/clients/${selectedClient.id}`);
+
+      toast.success("Cliente eliminado correctamente");
+      setDeleteOpen(false);
+      setSelectedClient(null);
+
+      await loadClients();
+    } catch {
+      toast.error("Error al eliminar el cliente");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Layout
+      title="Clientes"
+      subtitle="Gestión de personas y empresas para cotizaciones"
+    >
+      <div className="mb-6 flex justify-end">
+        <Button onClick={openCreate}>
+          <Plus className="mr-2 h-4 w-4" />
+          Nuevo cliente
+        </Button>
+      </div>
+
+      <ClientsTable
+        clients={clients}
+        search={search}
+        setSearch={setSearch}
+        loading={loading}
+        page={page}
+        totalPages={totalPages}
+        setPage={setPage}
+        onSearch={loadClients}
+        onEdit={openEdit}
+        onDelete={openDelete}
+      />
+
+      <ClientFormDialog
+        open={formOpen}
+        setOpen={setFormOpen}
+        editingClient={editingClient}
+        form={form}
+        setForm={setForm}
+        saving={saving}
+        onSubmit={handleSubmit}
+      />
+
+      <DeleteClientDialog
+        open={deleteOpen}
+        setOpen={setDeleteOpen}
+        client={selectedClient}
+        saving={saving}
+        onConfirm={handleDelete}
+      />
+    </Layout>
+  );
+}
+
+export default Clients;

@@ -31,30 +31,55 @@ namespace Cotizaciones.Api.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
                     b.Property<string>("Address")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("BusinessName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ClientType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("DocumentNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("DocumentType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<string>("Email")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<string>("FirstName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("LastName")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("Phone")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("TradeName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DocumentType", "DocumentNumber")
+                        .IsUnique();
 
                     b.ToTable("Clients");
                 });
@@ -155,26 +180,6 @@ namespace Cotizaciones.Api.Migrations
                         {
                             Id = 16,
                             Name = "delete_quote"
-                        },
-                        new
-                        {
-                            Id = 17,
-                            Name = "view_company"
-                        },
-                        new
-                        {
-                            Id = 18,
-                            Name = "create_company"
-                        },
-                        new
-                        {
-                            Id = 19,
-                            Name = "edit_company"
-                        },
-                        new
-                        {
-                            Id = 20,
-                            Name = "delete_company"
                         },
                         new
                         {
@@ -384,26 +389,6 @@ namespace Cotizaciones.Api.Migrations
                         {
                             RoleId = 1,
                             PermissionId = 16
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 17
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 18
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 19
-                        },
-                        new
-                        {
-                            RoleId = 1,
-                            PermissionId = 20
                         },
                         new
                         {

@@ -13,6 +13,7 @@ import Forbidden from "./pages/errors/Forbidden";
 import Unauthorized from "./pages/errors/Unauthorized";
 
 import Products from "./pages/panel/products/Products";
+import Clients from "./pages/panel/clients/Clients";
 
 import { Toaster } from "sonner";
 
@@ -46,14 +47,22 @@ function App() {
             }
           />
           <Route
-  path="/products"
-  element={
-    <PrivateRoute>
-      <Products />
-    </PrivateRoute>
-  }
-/>
+            path="/products"
+            element={
+              <PrivateRoute>
+                <Products />
+              </PrivateRoute>
+            }
+          />
 
+          <Route
+            path="/clients"
+            element={
+              <PrivateRoute>
+                <Clients />
+              </PrivateRoute>
+            }
+          />
           <Route
             path="/roles"
             element={
