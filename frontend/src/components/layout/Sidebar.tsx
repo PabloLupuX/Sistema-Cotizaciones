@@ -36,7 +36,7 @@ const menuItems = [
 
   { label: "Clientes", path: "/clients", icon: Users, permission: "view_client" },
   { label: "Productos / Servicios", path: "/products", icon: Package, permission: "view_item" },
-  { label: "Cotizaciones", path: "/cotizaciones", icon: FileText, permission: "view_quote" },
+  { label: "Cotizaciones", path: "/quotes", icon: FileText, permission: "view_quote" },
 
   { label: "Usuarios", path: "/users", icon: Lock, permission: "view_user" },
   { label: "Roles y permisos", path: "/roles", icon: Shield, permission: "view_role" },

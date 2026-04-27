@@ -14,6 +14,7 @@ import Unauthorized from "./pages/errors/Unauthorized";
 
 import Products from "./pages/panel/products/Products";
 import Clients from "./pages/panel/clients/Clients";
+import Quotes from "./pages/panel/quotes/Quotes";
 
 import { Toaster } from "sonner";
 
@@ -73,6 +74,14 @@ function App() {
               </PrivateRoute>
             }
           />
+          <Route
+  path="/quotes"
+  element={
+    <PrivateRoute>
+      <Quotes />
+    </PrivateRoute>
+  }
+/>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
