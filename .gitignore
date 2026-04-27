@@ -25,6 +25,9 @@ backend/.vs/
 .env.*
 !.env.example
 
+# Ignorar TODOS los .env del backend (mejor que uno específico)
+backend/**/.env
+
 # ======================
 # LOGS
 # ======================

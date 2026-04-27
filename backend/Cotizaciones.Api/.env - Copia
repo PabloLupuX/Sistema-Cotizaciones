@@ -1,0 +1,9 @@
+Jwt__Key=
+Jwt__Issuer=Cotizaciones.Api
+Jwt__Audience=Cotizaciones.Frontend
+Jwt__ExpiresInMinutes=120
+
+AqpFact__Url=https://apis.aqpfact.pe/api
+AqpFact__Token=
+
+ConnectionStrings__DefaultConnection=Server=;
