@@ -1,3 +1,4 @@
+using DotNetEnv;
 using Cotizaciones.Api.Data;
 using Cotizaciones.Api.Services;
 using Microsoft.EntityFrameworkCore;
@@ -5,6 +6,8 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Cotizaciones.Api.Hubs;
+
+Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
 
