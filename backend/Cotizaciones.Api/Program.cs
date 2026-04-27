@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
-using Cotizaciones.Api.Seeders;
 using Cotizaciones.Api.Hubs;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -74,9 +73,6 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-
-    using var scope = app.Services.CreateScope();
-    await DbSeeder.SeedAsync(scope.ServiceProvider);
 }
 
 app.UseHttpsRedirection();

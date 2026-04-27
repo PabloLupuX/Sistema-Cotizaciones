@@ -15,8 +15,8 @@ namespace Cotizaciones.Api.Data
         public DbSet<Role> Roles { get; set; }
         public DbSet<Permission> Permissions { get; set; }
         public DbSet<RolePermission> RolePermissions { get; set; }
-
         public DbSet<Product> Products { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -40,86 +40,76 @@ namespace Cotizaciones.Api.Data
             );
 
             modelBuilder.Entity<Permission>().HasData(
-    // USERS
-    new Permission { Id = 1, Name = "view_user" },
-    new Permission { Id = 2, Name = "create_user" },
-    new Permission { Id = 3, Name = "edit_user" },
-    new Permission { Id = 4, Name = "delete_user" },
+                // USERS
+                new Permission { Id = 1, Name = "view_user" },
+                new Permission { Id = 2, Name = "create_user" },
+                new Permission { Id = 3, Name = "edit_user" },
+                new Permission { Id = 4, Name = "delete_user" },
 
-    // CLIENTS
-    new Permission { Id = 5, Name = "view_client" },
-    new Permission { Id = 6, Name = "create_client" },
-    new Permission { Id = 7, Name = "edit_client" },
-    new Permission { Id = 8, Name = "delete_client" },
+                // CLIENTS
+                new Permission { Id = 5, Name = "view_client" },
+                new Permission { Id = 6, Name = "create_client" },
+                new Permission { Id = 7, Name = "edit_client" },
+                new Permission { Id = 8, Name = "delete_client" },
 
-    // ITEMS
-    new Permission { Id = 9, Name = "view_item" },
-    new Permission { Id = 10, Name = "create_item" },
-    new Permission { Id = 11, Name = "edit_item" },
-    new Permission { Id = 12, Name = "delete_item" },
+                // ITEMS
+                new Permission { Id = 9, Name = "view_item" },
+                new Permission { Id = 10, Name = "create_item" },
+                new Permission { Id = 11, Name = "edit_item" },
+                new Permission { Id = 12, Name = "delete_item" },
 
-    // QUOTES
-    new Permission { Id = 13, Name = "view_quote" },
-    new Permission { Id = 14, Name = "create_quote" },
-    new Permission { Id = 15, Name = "edit_quote" },
-    new Permission { Id = 16, Name = "delete_quote" },
+                // QUOTES
+                new Permission { Id = 13, Name = "view_quote" },
+                new Permission { Id = 14, Name = "create_quote" },
+                new Permission { Id = 15, Name = "edit_quote" },
+                new Permission { Id = 16, Name = "delete_quote" },
 
-    // COMPANIES
-    new Permission { Id = 17, Name = "view_company" },
-    new Permission { Id = 18, Name = "create_company" },
-    new Permission { Id = 19, Name = "edit_company" },
-    new Permission { Id = 20, Name = "delete_company" },
+                // ROLES
+                new Permission { Id = 21, Name = "view_role" },
+                new Permission { Id = 22, Name = "create_role" },
+                new Permission { Id = 23, Name = "edit_role" },
+                new Permission { Id = 24, Name = "delete_role" },
 
-    // ROLES
-    new Permission { Id = 21, Name = "view_role" },
-    new Permission { Id = 22, Name = "create_role" },
-    new Permission { Id = 23, Name = "edit_role" },
-    new Permission { Id = 24, Name = "delete_role" },
+                // REPORTS
+                new Permission { Id = 25, Name = "view_report" },
 
-    // REPORTS
-    new Permission { Id = 25, Name = "view_report" },
-
-    // CONFIG
-    new Permission { Id = 26, Name = "view_config" },
-    new Permission { Id = 27, Name = "edit_config" }
-);
+                // CONFIG
+                new Permission { Id = 26, Name = "view_config" },
+                new Permission { Id = 27, Name = "edit_config" }
+            );
 
             modelBuilder.Entity<RolePermission>().HasData(
-       // ADMIN → TODOS
-       new RolePermission { RoleId = 1, PermissionId = 1 },
-       new RolePermission { RoleId = 1, PermissionId = 2 },
-       new RolePermission { RoleId = 1, PermissionId = 3 },
-       new RolePermission { RoleId = 1, PermissionId = 4 },
-       new RolePermission { RoleId = 1, PermissionId = 5 },
-       new RolePermission { RoleId = 1, PermissionId = 6 },
-       new RolePermission { RoleId = 1, PermissionId = 7 },
-       new RolePermission { RoleId = 1, PermissionId = 8 },
-       new RolePermission { RoleId = 1, PermissionId = 9 },
-       new RolePermission { RoleId = 1, PermissionId = 10 },
-       new RolePermission { RoleId = 1, PermissionId = 11 },
-       new RolePermission { RoleId = 1, PermissionId = 12 },
-       new RolePermission { RoleId = 1, PermissionId = 13 },
-       new RolePermission { RoleId = 1, PermissionId = 14 },
-       new RolePermission { RoleId = 1, PermissionId = 15 },
-       new RolePermission { RoleId = 1, PermissionId = 16 },
-       new RolePermission { RoleId = 1, PermissionId = 17 },
-       new RolePermission { RoleId = 1, PermissionId = 18 },
-       new RolePermission { RoleId = 1, PermissionId = 19 },
-       new RolePermission { RoleId = 1, PermissionId = 20 },
-       new RolePermission { RoleId = 1, PermissionId = 21 },
-       new RolePermission { RoleId = 1, PermissionId = 22 },
-       new RolePermission { RoleId = 1, PermissionId = 23 },
-       new RolePermission { RoleId = 1, PermissionId = 24 },
-       new RolePermission { RoleId = 1, PermissionId = 25 },
-       new RolePermission { RoleId = 1, PermissionId = 26 },
-       new RolePermission { RoleId = 1, PermissionId = 27 },
+                // ADMIN → TODOS
+                new RolePermission { RoleId = 1, PermissionId = 1 },
+                new RolePermission { RoleId = 1, PermissionId = 2 },
+                new RolePermission { RoleId = 1, PermissionId = 3 },
+                new RolePermission { RoleId = 1, PermissionId = 4 },
+                new RolePermission { RoleId = 1, PermissionId = 5 },
+                new RolePermission { RoleId = 1, PermissionId = 6 },
+                new RolePermission { RoleId = 1, PermissionId = 7 },
+                new RolePermission { RoleId = 1, PermissionId = 8 },
+                new RolePermission { RoleId = 1, PermissionId = 9 },
+                new RolePermission { RoleId = 1, PermissionId = 10 },
+                new RolePermission { RoleId = 1, PermissionId = 11 },
+                new RolePermission { RoleId = 1, PermissionId = 12 },
+                new RolePermission { RoleId = 1, PermissionId = 13 },
+                new RolePermission { RoleId = 1, PermissionId = 14 },
+                new RolePermission { RoleId = 1, PermissionId = 15 },
+                new RolePermission { RoleId = 1, PermissionId = 16 },
+                new RolePermission { RoleId = 1, PermissionId = 21 },
+                new RolePermission { RoleId = 1, PermissionId = 22 },
+                new RolePermission { RoleId = 1, PermissionId = 23 },
+                new RolePermission { RoleId = 1, PermissionId = 24 },
+                new RolePermission { RoleId = 1, PermissionId = 25 },
+                new RolePermission { RoleId = 1, PermissionId = 26 },
+                new RolePermission { RoleId = 1, PermissionId = 27 },
 
-       // SECRETARIO (limitado)
-       new RolePermission { RoleId = 2, PermissionId = 5 },  // view_client
-       new RolePermission { RoleId = 2, PermissionId = 13 }, // view_quote
-       new RolePermission { RoleId = 2, PermissionId = 14 }, // create_quote
-       new RolePermission { RoleId = 2, PermissionId = 15 }  // edit_quote
-   );
+                // SECRETARIO
+                new RolePermission { RoleId = 2, PermissionId = 5 },
+                new RolePermission { RoleId = 2, PermissionId = 13 },
+                new RolePermission { RoleId = 2, PermissionId = 14 },
+                new RolePermission { RoleId = 2, PermissionId = 15 }
+            );
         }
     }
 }
