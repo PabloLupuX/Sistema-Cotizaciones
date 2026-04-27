@@ -105,10 +105,12 @@ function Users() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getRoles();
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getUsers(page);
   }, [page]);
 
@@ -153,6 +155,7 @@ const handleSubmit = async () => {
   setSaving(true);
 
   try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const payload: any = {
       username: form.username.trim(),
       name: form.name.trim(),
@@ -187,6 +190,7 @@ const handleSubmit = async () => {
 
     setFormOpen(false);
     await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     toast.error(
       error.response?.data?.message || "No se pudo guardar el usuario.",
@@ -218,6 +222,7 @@ const handleDeactivate = async () => {
     setDeletingUser(null);
 
     await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     toast.error(
       error.response?.data?.message || "No se pudo cambiar el estado.",
@@ -247,6 +252,7 @@ const handleDelete = async () => {
     setDeletingUser(null);
 
     await getUsers(page);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   } catch (error: any) {
     toast.error(error.response?.data?.message || "No se pudo eliminar el usuario.", {
       id: "delete-user",

@@ -43,26 +43,37 @@ const documentTypes = [
   { value: "N/A", label: "Otros" },
 ];
 
-function toPascalCase(value: string) {
+/*function toPascalCase(value: string) {
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
-}
+}*/
 
-function generateUsername(name: string) {
+function generateUsername(name: string, birthDate: string) {
   const cleanName = name
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/,/g, "")
     .replace(/[^a-zA-Z\s]/g, "")
-    .trim();
+    .trim()
+    .toUpperCase();
 
   const parts = cleanName.split(/\s+/).filter(Boolean);
 
-  if (parts.length === 0) return "";
+  if (parts.length < 3) return "";
 
-  const firstLastName = parts[0];
-  const selectedName = parts.length >= 4 ? parts[3] : parts[parts.length - 1];
+  const primerApellido = parts[0];          
+  const segundoApellido = parts[1];         
+  const primerNombre = parts[2];            
 
-  return `${toPascalCase(selectedName)}${toPascalCase(firstLastName)}`;
+  const day = birthDate
+    ? (birthDate.split("-")[2] ?? birthDate.split("/")[2] ?? "")
+    : "";
+
+  const initial = primerNombre.charAt(0);           
+  const ap1 = primerApellido;                       
+  const ap2ini = segundoApellido.substring(0, 2);   
+  const birthDay = day.padStart(2, "0");            
+
+  return `${initial}${ap1}${ap2ini}${birthDay}`;    
 }
 
 function UserFormDialog({
@@ -80,13 +91,13 @@ function UserFormDialog({
   const [consulting, setConsulting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleNameChange = (value: string) => {
+  /*const handleNameChange = (value: string) => {
     setForm((prev) => ({
       ...prev,
       name: value,
       username: generateUsername(value),
     }));
-  };
+  };*/
 
   const handleDocumentChange = async (
     e: React.ChangeEvent<HTMLInputElement>
@@ -132,7 +143,9 @@ function UserFormDialog({
         setForm((prev) => ({
           ...prev,
           name: fullName || prev.name,
-          username: fullName ? generateUsername(fullName) : prev.username,
+          username: fullName
+            ? generateUsername(fullName, data.fecha_nacimiento ?? prev.birthDate)
+            : prev.username,
           birthDate: data.fecha_nacimiento ?? prev.birthDate,
         }));
 
@@ -146,7 +159,7 @@ function UserFormDialog({
           ...prev,
           name: businessName || prev.name,
           username: businessName
-            ? generateUsername(businessName)
+            ? generateUsername(businessName, prev.birthDate)
             : prev.username,
         }));
 
@@ -265,14 +278,8 @@ const handleSubmit = () => {
             </h3>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-2 sm:col-span-2">
-                <Label>Nombre completo</Label>
-                <Input
-                  value={form.name}
-                  onChange={(e) => handleNameChange(e.target.value)}
-                />
-              </div>
 
+              {/* 1️⃣ Tipo documento — PRIMERO */}
               <div className="space-y-2">
                 <Label>Tipo documento</Label>
                 <Select
@@ -320,16 +327,37 @@ const handleSubmit = () => {
                 )}
               </div>
 
+              {/* Nombre — TERCERO, solo lectura */}
+              <div className="space-y-2 sm:col-span-2">
+                <Label>Nombre completo</Label>
+                <Input
+                  value={form.name}
+                  readOnly                                          // ← no editable
+                  className="bg-slate-100 dark:bg-slate-900"       // ← mismo estilo que username
+                />
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  El nombre se completa automáticamente al consultar el documento.
+                </p>
+              </div>
+
+              {/*Fecha de nacimiento — al final */}
               <div className="space-y-2 sm:col-span-2">
                 <Label>Fecha de nacimiento</Label>
                 <Input
-                  type="date"
-                  value={form.birthDate}
-                  onChange={(e) =>
-                    setForm({ ...form, birthDate: e.target.value })
-                  }
-                />
+                    type="date"
+                    value={form.birthDate}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        birthDate: e.target.value,
+                        username: prev.name
+                          ? generateUsername(prev.name, e.target.value)
+                          : prev.username,
+                      }))
+                    }
+                  />
               </div>
+
             </div>
           </section>
 
@@ -442,7 +470,9 @@ const handleSubmit = () => {
                   setForm({ ...form, isActive: Boolean(checked) })
                 }
               />
-              <Label>Usuario activo</Label>
+              <Label className={form.isActive ? "text-slate-400" : "text-slate-400"}>
+                {form.isActive ? "Usuario activo" : "Usuario inactivo"}
+              </Label>
             </div>
           </section>
         </div>
