@@ -16,6 +16,11 @@ function Roles() {
   const [roles, setRoles] = useState<Role[]>([]);
   const [permissions, setPermissions] = useState<Permission[]>([]);
 
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [perPage] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
+
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -24,13 +29,22 @@ function Roles() {
   const [form, setForm] = useState<RoleForm>(initialRoleForm);
 
   const [deleteOpen, setDeleteOpen] = useState(false);
-const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
+  const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
+
   const getRoles = async () => {
     setLoading(true);
 
     try {
-      const response = await api.get("/roles");
-      setRoles(response.data ?? []);
+      const response = await api.get("/roles", {
+        params: {
+          search,
+          page,
+          perPage,
+        },
+      });
+
+      setRoles(response.data?.data ?? []);
+      setTotalPages(response.data?.totalPages ?? 1);
     } catch (error) {
       console.error(error);
       toast.error("No se pudieron cargar los roles.");
@@ -50,8 +64,10 @@ const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     getRoles();
+  }, [page]);
+
+  useEffect(() => {
     getPermissions();
   }, []);
 
@@ -111,7 +127,6 @@ const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
       setEditingRole(null);
       setForm(initialRoleForm);
       await getRoles();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(error.response?.data?.message || "No se pudo guardar el rol.", {
         id: "save-role",
@@ -130,7 +145,18 @@ const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
         </Button>
       </div>
 
-      <RolesTable roles={roles} loading={loading} onEdit={openEditModal} onDelete={openDeleteModal}/>
+      <RolesTable
+        roles={roles}
+        search={search}
+        setSearch={setSearch}
+        loading={loading}
+        page={page}
+        totalPages={totalPages}
+        setPage={setPage}
+        onSearch={getRoles}
+        onEdit={openEditModal}
+        onDelete={openDeleteModal}
+      />
 
       <RoleFormDialog
         open={open}

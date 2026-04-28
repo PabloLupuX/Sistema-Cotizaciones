@@ -9,8 +9,6 @@ using Microsoft.AspNetCore.SignalR;
 
 namespace Cotizaciones.Api.Controllers
 {
-
-
     [ApiController]
     [Route("api/roles")]
     [Authorize]
@@ -19,19 +17,49 @@ namespace Cotizaciones.Api.Controllers
         private readonly AppDbContext _context;
         private readonly IHubContext<UserPresenceHub> _hubContext;
 
-        public RolesController(AppDbContext context, IHubContext<UserPresenceHub> hubContext)
+        public RolesController(
+            AppDbContext context,
+            IHubContext<UserPresenceHub> hubContext
+        )
         {
             _context = context;
             _hubContext = hubContext;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetRoles()
+        [Authorize(Policy = "view_role")]
+        public async Task<IActionResult> GetRoles(
+            [FromQuery] string? search,
+            [FromQuery] int page = 1,
+            [FromQuery] int perPage = 10
+        )
         {
-            var roles = await _context.Roles
+            if (page <= 0) page = 1;
+            if (perPage <= 0) perPage = 10;
+
+            var query = _context.Roles
                 .Include(r => r.RolePermissions)
                     .ThenInclude(rp => rp.Permission)
-                .OrderBy(r => r.Id)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                search = search.Trim().ToLower();
+
+                query = query.Where(r =>
+                    r.Name.ToLower().Contains(search) ||
+                    r.RolePermissions.Any(rp =>
+                        rp.Permission.Name.ToLower().Contains(search)
+                    )
+                );
+            }
+
+            var total = await query.CountAsync();
+
+            var roles = await query
+                .OrderByDescending(r => r.Id)
+                .Skip((page - 1) * perPage)
+                .Take(perPage)
                 .Select(r => new RoleResponseDto
                 {
                     Id = r.Id,
@@ -46,10 +74,18 @@ namespace Cotizaciones.Api.Controllers
                 })
                 .ToListAsync();
 
-            return Ok(roles);
+            return Ok(new
+            {
+                data = roles,
+                total,
+                page,
+                perPage,
+                totalPages = (int)Math.Ceiling(total / (double)perPage)
+            });
         }
 
         [HttpGet("{id:int}")]
+        [Authorize(Policy = "view_role")]
         public async Task<IActionResult> GetRole(int id)
         {
             var role = await _context.Roles
@@ -77,28 +113,33 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "create_role")]
         public async Task<IActionResult> CreateRole(CreateRoleDto dto)
         {
             var roleName = dto.Name.Trim();
+
+            if (string.IsNullOrWhiteSpace(roleName))
+                return BadRequest(new { message = "El nombre del rol es obligatorio." });
 
             var exists = await _context.Roles.AnyAsync(r => r.Name == roleName);
 
             if (exists)
                 return BadRequest(new { message = "Ya existe un rol con ese nombre." });
 
+            var permissionIds = dto.PermissionIds.Distinct().ToList();
+
             var validPermissionIds = await _context.Permissions
-                .Where(p => dto.PermissionIds.Contains(p.Id))
+                .Where(p => permissionIds.Contains(p.Id))
                 .Select(p => p.Id)
                 .ToListAsync();
 
-            if (validPermissionIds.Count != dto.PermissionIds.Distinct().Count())
+            if (validPermissionIds.Count != permissionIds.Count)
                 return BadRequest(new { message = "Uno o más permisos no existen." });
 
             var role = new Role
             {
                 Name = roleName,
                 RolePermissions = validPermissionIds
-                    .Distinct()
                     .Select(permissionId => new RolePermission
                     {
                         PermissionId = permissionId
@@ -117,6 +158,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPut("{id:int}")]
+        [Authorize(Policy = "edit_role")]
         public async Task<IActionResult> UpdateRole(int id, UpdateRoleDto dto)
         {
             var role = await _context.Roles
@@ -130,6 +172,9 @@ namespace Cotizaciones.Api.Controllers
                 return BadRequest(new { message = "No se puede modificar el rol administrador principal." });
 
             var roleName = dto.Name.Trim();
+
+            if (string.IsNullOrWhiteSpace(roleName))
+                return BadRequest(new { message = "El nombre del rol es obligatorio." });
 
             var exists = await _context.Roles.AnyAsync(r =>
                 r.Id != id && r.Name == roleName
@@ -162,13 +207,11 @@ namespace Cotizaciones.Api.Controllers
 
             await _context.SaveChangesAsync();
 
-            // Obtener usuarios afectados por ese rol
             var affectedUserIds = await _context.Users
                 .Where(u => u.RoleId == id && u.IsActive)
                 .Select(u => u.Id)
                 .ToListAsync();
 
-            // 🔥 Notificar en tiempo real
             foreach (var userId in affectedUserIds)
             {
                 await UserPresenceHub.NotifyPermissionsUpdated(userId, _hubContext);
@@ -178,6 +221,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpDelete("{id:int}")]
+        [Authorize(Policy = "delete_role")]
         public async Task<IActionResult> DeleteRole(int id)
         {
             var role = await _context.Roles
@@ -203,6 +247,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet("permissions")]
+        [Authorize(Policy = "view_role")]
         public async Task<IActionResult> GetPermissions()
         {
             var permissions = await _context.Permissions
