@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   BarChart3,
-  Building,
   FileText,
   LayoutDashboard,
   Lock,
@@ -45,7 +45,6 @@ const menuItems = [
   { label: "Configuración", path: "/settings", icon: Settings, permission: "view_config" },
 ];
 
-function Sidebar({ isOpen, onClose }: SidebarProps) {
 const getPermissions = (): string[] => {
   try {
     const storedPermissions = localStorage.getItem("permissions");
@@ -64,8 +63,24 @@ const getUser = (): LoggedUser | null => {
   }
 };
 
-const permissions = getPermissions();
-const user = getUser();
+function Sidebar({ isOpen, onClose }: SidebarProps) {
+  const [permissions, setPermissions] = useState<string[]>(getPermissions());
+  const [user, setUser] = useState<LoggedUser | null>(getUser());
+
+  useEffect(() => {
+    const syncAuth = () => {
+      setPermissions(getPermissions());
+      setUser(getUser());
+    };
+
+    window.addEventListener("auth-updated", syncAuth);
+    window.addEventListener("storage", syncAuth);
+
+    return () => {
+      window.removeEventListener("auth-updated", syncAuth);
+      window.removeEventListener("storage", syncAuth);
+    };
+  }, []);
 
   const visibleMenuItems = menuItems.filter((item) => {
     if (!item.permission) return true;
@@ -155,8 +170,6 @@ const user = getUser();
             Online
           </Badge>
         </div>
-
-
       </div>
     </aside>
   );

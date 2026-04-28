@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Cotizaciones.Api.Controllers
 {
@@ -118,6 +119,46 @@ namespace Cotizaciones.Api.Controllers
                 permissions
             });
         }
+
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<IActionResult> Me()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(userIdClaim, out int userId))
+                return Unauthorized(new { message = "Token inválido." });
+
+            var user = await _context.Users
+                .Include(u => u.Role)
+                    .ThenInclude(r => r.RolePermissions)
+                        .ThenInclude(rp => rp.Permission)
+                .FirstOrDefaultAsync(u => u.Id == userId);
+
+            if (user == null || !user.IsActive)
+                return Unauthorized(new { message = "Usuario no válido o desactivado." });
+
+            var permissions = user.Role.RolePermissions
+                .Select(rp => rp.Permission.Name)
+                .ToList();
+
+            var token = GenerateJwtToken(user);
+
+            return Ok(new
+            {
+                token,
+                user = new
+                {
+                    user.Id,
+                    user.Username,
+                    user.Name,
+                    user.Email,
+                    role = user.Role.Name
+                },
+                permissions
+            });
+        }
+
         private string GenerateJwtToken(User user)
         {
             var key = _configuration["Jwt:Key"]!;

@@ -16,6 +16,7 @@ import Products from "./pages/panel/products/Products";
 import Clients from "./pages/panel/clients/Clients";
 import Quotes from "./pages/panel/quotes/Quotes";
 import Settings from "./pages/panel/settings/Settings";
+import AuthRealtime from "./realtime/AuthRealtime";
 
 import { Toaster } from "sonner";
 
@@ -23,6 +24,8 @@ function App() {
   return (
     <>
       <BrowserRouter>
+        <AuthRealtime />
+
         <Routes>
           <Route path="/login" element={<Login />} />
 
@@ -48,11 +51,14 @@ function App() {
               </PrivateRoute>
             }
           />
+
           <Route
             path="/products"
             element={
               <PrivateRoute>
-                <Products />
+                <PermissionRoute permission="view_item">
+                  <Products />
+                </PermissionRoute>
               </PrivateRoute>
             }
           />
@@ -61,10 +67,13 @@ function App() {
             path="/clients"
             element={
               <PrivateRoute>
-                <Clients />
+                <PermissionRoute permission="view_client">
+                  <Clients />
+                </PermissionRoute>
               </PrivateRoute>
             }
           />
+
           <Route
             path="/roles"
             element={
@@ -75,23 +84,29 @@ function App() {
               </PrivateRoute>
             }
           />
-          <Route
-  path="/quotes"
-  element={
-    <PrivateRoute>
-      <Quotes />
-    </PrivateRoute>
-  }
-/>
 
-<Route
-  path="/settings"
-  element={
-    <PrivateRoute>
-      <Settings />
-    </PrivateRoute>
-  }
-/>
+          <Route
+            path="/quotes"
+            element={
+              <PrivateRoute>
+                <PermissionRoute permission="view_quote">
+                  <Quotes />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/settings"
+            element={
+              <PrivateRoute>
+                <PermissionRoute permission="view_config">
+                  <Settings />
+                </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
           <Route path="*" element={<NotFound />} />

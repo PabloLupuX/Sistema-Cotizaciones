@@ -96,5 +96,28 @@ namespace Cotizaciones.Api.Hubs
                 await hubContext.Clients.Client(connectionId).SendAsync("ForceLogout");
             }
         }
+
+        public static async Task NotifyPermissionsUpdated(
+        int userId,
+        IHubContext<UserPresenceHub> hubContext
+    )
+        {
+            if (!OnlineUsers.TryGetValue(userId, out var connections)) return;
+
+            List<string> userConnections;
+
+            lock (connections)
+            {
+                userConnections = connections.ToList();
+            }
+
+            foreach (var connectionId in userConnections)
+            {
+                await hubContext.Clients.Client(connectionId)
+                    .SendAsync("PermissionsUpdated");
+            }
+        }
+
+
     }
 }

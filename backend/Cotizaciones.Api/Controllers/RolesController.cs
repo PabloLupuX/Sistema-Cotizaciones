@@ -4,19 +4,25 @@ using Cotizaciones.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Cotizaciones.Api.Hubs;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Cotizaciones.Api.Controllers
 {
+
+
     [ApiController]
     [Route("api/roles")]
     [Authorize]
     public class RolesController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IHubContext<UserPresenceHub> _hubContext;
 
-        public RolesController(AppDbContext context)
+        public RolesController(AppDbContext context, IHubContext<UserPresenceHub> hubContext)
         {
             _context = context;
+            _hubContext = hubContext;
         }
 
         [HttpGet]
@@ -155,6 +161,18 @@ namespace Cotizaciones.Api.Controllers
                 .ToList();
 
             await _context.SaveChangesAsync();
+
+            // Obtener usuarios afectados por ese rol
+            var affectedUserIds = await _context.Users
+                .Where(u => u.RoleId == id && u.IsActive)
+                .Select(u => u.Id)
+                .ToListAsync();
+
+            // 🔥 Notificar en tiempo real
+            foreach (var userId in affectedUserIds)
+            {
+                await UserPresenceHub.NotifyPermissionsUpdated(userId, _hubContext);
+            }
 
             return Ok(new { message = "Rol actualizado correctamente." });
         }
