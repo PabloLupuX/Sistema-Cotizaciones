@@ -28,40 +28,51 @@ function DeleteUserDialog({ open, setOpen, user, saving, onConfirm, onDeactivate
           <AlertDialogTitle>Eliminar usuario</AlertDialogTitle>
 
           <AlertDialogDescription>
-            Esta acción eliminará al usuario{" "}
-            <strong>{user?.name || "seleccionado"}</strong>.
+            {user?.isActive ? (
+              <>
+                El usuario <strong>{user?.name}</strong> será desactivado.
+              </>
+            ) : (
+              <>
+                El usuario <strong>{user?.name}</strong> será activado.
+              </>
+            )}
             <br />
             Si el usuario está conectado, su sesión se cerrará automáticamente.
           </AlertDialogDescription>
-        </AlertDialogHeader>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={saving}>
-              Cancelar
-            </AlertDialogCancel>
-
+          <div className="mt-4">
             <Button
               variant="secondary"
               onClick={onDeactivate}
               disabled={saving}
+              className="w-full"
             >
-              {saving ? "Procesando..." : "Desactivar"}
+              {saving
+                ? "Procesando..."
+                : user?.isActive
+                ? "Desactivar usuario"
+                : "Activar usuario"}
             </Button>
+          </div>
+        </AlertDialogHeader>
 
-            <Button
-              variant="destructive"
-              onClick={onConfirm}
-              disabled={saving}
-            >
-              {saving ? "Eliminando..." : "Eliminar"}
-            </Button>
-          </AlertDialogFooter>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={saving}>
+            Cancelar
+          </AlertDialogCancel>
+
+          <Button
+            variant="destructive"
+            onClick={onConfirm}
+            disabled={saving}
+          >
+            {saving ? "Eliminando..." : "Eliminar"}
+          </Button>
+        </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   );
 }
 
 export default DeleteUserDialog;
-
-
-//FALTA PONER QUE EN ESTE CASO CUANDO YO EDITE O ACTUALICE SI EN ESTE CASO DESACTIVO EL ESTADO Y LO PASO A INACTIVO DEBERIA TAMBIEN EL ONLINE PASAR A DESCONECTADO.
