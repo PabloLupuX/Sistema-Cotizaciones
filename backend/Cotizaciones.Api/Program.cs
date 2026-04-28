@@ -65,11 +65,118 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 }
 
                 return Task.CompletedTask;
+            },
+
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "application/json";
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = "No tienes permisos para realizar esta acción."
+                });
+            },
+
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/json";
+
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = "No estás autenticado. Inicia sesión nuevamente."
+                });
             }
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // USERS
+    options.AddPolicy("view_user", policy =>
+        policy.RequireClaim("permission", "view_user"));
+
+    options.AddPolicy("create_user", policy =>
+        policy.RequireClaim("permission", "create_user"));
+
+    options.AddPolicy("edit_user", policy =>
+        policy.RequireClaim("permission", "edit_user"));
+
+    options.AddPolicy("delete_user", policy =>
+        policy.RequireClaim("permission", "delete_user"));
+
+
+    // CLIENTS
+    options.AddPolicy("view_client", policy =>
+        policy.RequireClaim("permission", "view_client"));
+
+    options.AddPolicy("create_client", policy =>
+        policy.RequireClaim("permission", "create_client"));
+
+    options.AddPolicy("edit_client", policy =>
+        policy.RequireClaim("permission", "edit_client"));
+
+    options.AddPolicy("delete_client", policy =>
+        policy.RequireClaim("permission", "delete_client"));
+
+
+    // ITEMS / PRODUCTS
+    options.AddPolicy("view_item", policy =>
+        policy.RequireClaim("permission", "view_item"));
+
+    options.AddPolicy("create_item", policy =>
+        policy.RequireClaim("permission", "create_item"));
+
+    options.AddPolicy("edit_item", policy =>
+        policy.RequireClaim("permission", "edit_item"));
+
+    options.AddPolicy("delete_item", policy =>
+        policy.RequireClaim("permission", "delete_item"));
+
+
+    // QUOTES
+    options.AddPolicy("view_quote", policy =>
+        policy.RequireClaim("permission", "view_quote"));
+
+    options.AddPolicy("create_quote", policy =>
+        policy.RequireClaim("permission", "create_quote"));
+
+    options.AddPolicy("edit_quote", policy =>
+        policy.RequireClaim("permission", "edit_quote"));
+
+    options.AddPolicy("delete_quote", policy =>
+        policy.RequireClaim("permission", "delete_quote"));
+
+
+    // ROLES
+    options.AddPolicy("view_role", policy =>
+        policy.RequireClaim("permission", "view_role"));
+
+    options.AddPolicy("create_role", policy =>
+        policy.RequireClaim("permission", "create_role"));
+
+    options.AddPolicy("edit_role", policy =>
+        policy.RequireClaim("permission", "edit_role"));
+
+    options.AddPolicy("delete_role", policy =>
+        policy.RequireClaim("permission", "delete_role"));
+
+
+    // REPORTS
+    options.AddPolicy("view_report", policy =>
+        policy.RequireClaim("permission", "view_report"));
+
+
+    // CONFIG
+    options.AddPolicy("view_config", policy =>
+        policy.RequireClaim("permission", "view_config"));
+
+    options.AddPolicy("edit_config", policy =>
+        policy.RequireClaim("permission", "edit_config"));
+});
 
 var app = builder.Build();
 

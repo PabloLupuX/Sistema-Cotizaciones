@@ -19,6 +19,8 @@ namespace Cotizaciones.Api.Data
         public DbSet<Quote> Quotes { get; set; }
         public DbSet<QuoteItem> QuoteItems { get; set; }
 
+        public DbSet<CompanySetting> CompanySettings { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

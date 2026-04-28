@@ -24,6 +24,53 @@ type Props = {
   onSubmit: () => void;
 };
 
+const moduleLabels: Record<string, string> = {
+  user: "Usuarios",
+  client: "Clientes",
+  item: "Productos",
+  quote: "Cotizaciones",
+  role: "Roles",
+  report: "Reportes",
+  config: "Configuración",
+  general: "General",
+};
+
+const actionLabels: Record<string, string> = {
+  view: "Ver",
+  create: "Crear",
+  edit: "Editar",
+  delete: "Eliminar",
+};
+
+const formatPermissionName = (name: string) => {
+  const [action, module] = name.split("_");
+
+  const actionLabel =
+    actionLabels[action] ?? action.charAt(0).toUpperCase() + action.slice(1);
+
+  const moduleLabel =
+    moduleLabels[module] ?? module.charAt(0).toUpperCase() + module.slice(1);
+
+  return `${actionLabel} ${moduleLabel}`;
+};
+
+const groupPermissions = (permissions: Permission[]) => {
+  const groups: Record<string, Permission[]> = {};
+
+  permissions.forEach((permission) => {
+    const [, module] = permission.name.split("_");
+    const moduleKey = module || "general";
+
+    if (!groups[moduleKey]) {
+      groups[moduleKey] = [];
+    }
+
+    groups[moduleKey].push(permission);
+  });
+
+  return groups;
+};
+
 function RoleFormDialog({
   open,
   setOpen,
@@ -46,29 +93,9 @@ function RoleFormDialog({
       };
     });
   };
-const formatPermissionName = (name: string) => {
-  return name
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-};
 
-const groupPermissions = (permissions: Permission[]) => {
-  const groups: Record<string, Permission[]> = {};
+  const groupedPermissions = groupPermissions(permissions);
 
-  permissions.forEach((perm) => {
-    const parts = perm.name.split("_");
-    const module = parts[1] || "general"; // user, quote, etc.
-
-    if (!groups[module]) {
-      groups[module] = [];
-    }
-
-    groups[module].push(perm);
-  });
-
-  return groups;
-};
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-2xl">
@@ -95,51 +122,51 @@ const groupPermissions = (permissions: Permission[]) => {
           <div className="space-y-3">
             <Label>Permisos</Label>
 
-            <div className="grid gap-3 sm:grid-cols-2">
-        {Object.entries(groupPermissions(permissions)).map(
-  ([module, perms]) => (
-    <div key={module} className="space-y-2">
-      
-      {/* Título del módulo */}
-      <p className="text-sm font-semibold capitalize text-muted-foreground">
-        {module === "user" && "Usuarios"}
-        {module === "quote" && "Cotizaciones"}
-        {!["user", "quote"].includes(module) && module}
-      </p>
-
-      {/* Permisos */}
-      <div className="grid gap-3 sm:grid-cols-2">
-        {perms.map((permission) => (
-          <label
-            key={permission.id}
-            className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 hover:bg-muted/50"
-          >
-            <Checkbox
-              checked={form.permissionIds.includes(permission.id)}
-              onCheckedChange={() => togglePermission(permission.id)}
-            />
-
-            <span className="text-sm font-medium">
-              {formatPermissionName(permission.name)}
-            </span>
-          </label>
-        ))}
-      </div>
-    </div>
-  )
-)}
-            </div>
-
-            {permissions.length === 0 && (
+            {permissions.length === 0 ? (
               <p className="text-sm text-muted-foreground">
                 No hay permisos registrados.
               </p>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                {Object.entries(groupedPermissions).map(([module, perms]) => (
+                  <div key={module} className="space-y-2">
+                    <p className="text-sm font-semibold text-muted-foreground">
+                      {moduleLabels[module] ??
+                        module.charAt(0).toUpperCase() + module.slice(1)}
+                    </p>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {perms.map((permission) => (
+                        <label
+                          key={permission.id}
+                          className="flex cursor-pointer items-center gap-3 rounded-xl border p-3 hover:bg-muted/50"
+                        >
+                          <Checkbox
+                            checked={form.permissionIds.includes(permission.id)}
+                            onCheckedChange={() =>
+                              togglePermission(permission.id)
+                            }
+                          />
+
+                          <span className="text-sm font-medium">
+                            {formatPermissionName(permission.name)}
+                          </span>
+                        </label>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
             )}
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={saving}>
+          <Button
+            variant="outline"
+            onClick={() => setOpen(false)}
+            disabled={saving}
+          >
             Cancelar
           </Button>
 

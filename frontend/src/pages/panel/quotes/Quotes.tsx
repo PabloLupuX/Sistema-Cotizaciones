@@ -45,6 +45,14 @@ function Quotes() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
+  const getApiErrorMessage = (error: any, fallback: string) => {
+    return (
+      error?.response?.data?.message ||
+      error?.response?.data?.title ||
+      fallback
+    );
+  };
+
   const getQuotes = async () => {
     setLoading(true);
 
@@ -60,8 +68,10 @@ function Quotes() {
 
       setQuotes(response.data?.data ?? []);
       setTotalPages(response.data?.totalPages ?? 1);
-    } catch {
-      toast.error("No se pudieron cargar las cotizaciones.");
+    } catch (error: any) {
+      toast.error(
+        getApiErrorMessage(error, "No se pudieron cargar las cotizaciones.")
+      );
     } finally {
       setLoading(false);
     }
@@ -105,8 +115,10 @@ function Quotes() {
       setForm(initialQuoteForm);
       await Promise.all([getClients(), getProducts()]);
       setOpen(true);
-    } catch {
-      toast.error("No se pudieron cargar clientes o productos.");
+    } catch (error: any) {
+      toast.error(
+        getApiErrorMessage(error, "No se pudieron cargar clientes o productos.")
+      );
     }
   };
 
@@ -115,8 +127,10 @@ function Quotes() {
       const response = await api.get(`/quotes/${quote.id}`);
       setQuoteDetail(response.data);
       setOpenView(true);
-    } catch {
-      toast.error("No se pudo cargar el detalle de la cotización.");
+    } catch (error: any) {
+      toast.error(
+        getApiErrorMessage(error, "No se pudo cargar el detalle de la cotización.")
+      );
     }
   };
 
@@ -173,7 +187,7 @@ function Quotes() {
       await getQuotes();
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || "No se pudo crear la cotización.",
+        getApiErrorMessage(error, "No se pudo crear la cotización."),
         { id: "save-quote" }
       );
     } finally {
@@ -203,7 +217,7 @@ function Quotes() {
       await getQuotes();
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || "No se pudo actualizar el estado."
+        getApiErrorMessage(error, "No se pudo actualizar el estado.")
       );
     } finally {
       setSaving(false);
@@ -232,7 +246,7 @@ function Quotes() {
       await getQuotes();
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message || "No se pudo eliminar la cotización.",
+        getApiErrorMessage(error, "No se pudo eliminar la cotización."),
         { id: "delete-quote" }
       );
     } finally {

@@ -31,7 +31,13 @@ function Clients() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
   const [form, setForm] = useState<ClientForm>(initialClientForm);
-
+  const getApiErrorMessage = (error: any, fallback: string) => {
+    return (
+      error?.response?.data?.message ||
+      error?.response?.data?.title ||
+      fallback
+    );
+  };
   const loadClients = async () => {
     try {
       setLoading(true);
@@ -117,11 +123,11 @@ function Clients() {
       };
 
       if (editingClient) {
-        await api.put(`/clients/${editingClient.id}`, payload);
-        toast.success("Cliente actualizado correctamente");
+        const response = await api.put(`/clients/${editingClient.id}`, payload);
+        toast.success(response.data?.message ?? "Cliente actualizado correctamente");
       } else {
-        await api.post("/clients", payload);
-        toast.success("Cliente registrado correctamente");
+        const response = await api.post("/clients", payload);
+        toast.success(response.data?.message ?? "Cliente registrado correctamente");
       }
 
       setFormOpen(false);
@@ -130,9 +136,7 @@ function Clients() {
 
       await loadClients();
     } catch (error: any) {
-      toast.error(
-        error.response?.data?.message ?? "Error al guardar el cliente"
-      );
+      toast.error(getApiErrorMessage(error, "Error al guardar el cliente"));
     } finally {
       setSaving(false);
     }
@@ -143,15 +147,16 @@ function Clients() {
 
     try {
       setSaving(true);
-      await api.delete(`/clients/${selectedClient.id}`);
 
-      toast.success("Cliente eliminado correctamente");
+      const response = await api.delete(`/clients/${selectedClient.id}`);
+
+      toast.success(response.data?.message ?? "Cliente eliminado correctamente");
       setDeleteOpen(false);
       setSelectedClient(null);
 
       await loadClients();
-    } catch {
-      toast.error("Error al eliminar el cliente");
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Error al eliminar el cliente"));
     } finally {
       setSaving(false);
     }

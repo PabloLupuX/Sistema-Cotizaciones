@@ -20,6 +20,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "view_client")]
         public async Task<IActionResult> GetClients(
             [FromQuery] string? search,
             [FromQuery] string? clientType,
@@ -91,6 +92,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "view_client")]
         public async Task<IActionResult> GetClient(int id)
         {
             var client = await _context.Clients.FindAsync(id);
@@ -102,6 +104,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "create_client")]
         public async Task<IActionResult> CreateClient(CreateClientDto dto)
         {
             CleanDto(dto);
@@ -162,6 +165,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = "edit_client")]
         public async Task<IActionResult> UpdateClient(int id, UpdateClientDto dto)
         {
             var client = await _context.Clients.FindAsync(id);
@@ -223,6 +227,8 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "delete_client")]
+
         public async Task<IActionResult> DeleteClient(int id)
         {
             var client = await _context.Clients.FindAsync(id);

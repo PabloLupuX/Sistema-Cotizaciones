@@ -42,7 +42,7 @@ function ClientFormDialog({
       [field]: value,
     }));
   };
-
+const [hasUserEditedDoc, setHasUserEditedDoc] = useState(false);
   const handleClientTypeChange = (value: ClientType) => {
     lastConsultedRef.current = "";
 
@@ -113,33 +113,37 @@ function ClientFormDialog({
     }
   };
 
-  useEffect(() => {
-    const documentNumber = form.documentNumber.trim();
+useEffect(() => {
+  if (!open) return;
 
-    if (form.documentType === "DNI" && documentNumber.length === 8) {
-      const timer = setTimeout(() => {
-        consultarDocumento(documentNumber);
-      }, 400);
+  const documentNumber = form.documentNumber.trim();
 
-      return () => clearTimeout(timer);
-    }
+  // 🚫 Si es edición y el usuario NO ha cambiado el documento → no consultar
+  if (editingClient && !hasUserEditedDoc) return;
 
-    if (form.documentType === "RUC" && documentNumber.length === 11) {
-      const timer = setTimeout(() => {
-        consultarDocumento(documentNumber);
-      }, 400);
+  if (form.documentType === "DNI" && documentNumber.length === 8) {
+    const timer = setTimeout(() => {
+      consultarDocumento(documentNumber);
+    }, 400);
 
-      return () => clearTimeout(timer);
-    }
+    return () => clearTimeout(timer);
+  }
 
-    if (
-      (form.documentType === "DNI" && documentNumber.length < 8) ||
-      (form.documentType === "RUC" && documentNumber.length < 11)
-    ) {
-      lastConsultedRef.current = "";
-    }
-  }, [form.documentNumber, form.documentType]);
+  if (form.documentType === "RUC" && documentNumber.length === 11) {
+    const timer = setTimeout(() => {
+      consultarDocumento(documentNumber);
+    }, 400);
 
+    return () => clearTimeout(timer);
+  }
+
+  if (
+    (form.documentType === "DNI" && documentNumber.length < 8) ||
+    (form.documentType === "RUC" && documentNumber.length < 11)
+  ) {
+    lastConsultedRef.current = "";
+  }
+}, [form.documentNumber, form.documentType, editingClient, hasUserEditedDoc, open]);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="w-[92vw] !max-w-[950px] rounded-3xl p-0">
@@ -205,21 +209,22 @@ function ClientFormDialog({
               </label>
 
               <Input
-                value={form.documentNumber}
-                onChange={(e) =>
-                  handleChange(
-                    "documentNumber",
-                    e.target.value.replace(/\D/g, "")
-                  )
-                }
-                maxLength={form.documentType === "RUC" ? 11 : 8}
-                placeholder={
-                  form.clientType === "PERSON"
-                    ? "Ej: 12345678"
-                    : "Ej: 20123456789"
-                }
-                className="h-12"
-              />
+  value={form.documentNumber}
+  onChange={(e) => {
+    setHasUserEditedDoc(true); 
+    handleChange(
+      "documentNumber",
+      e.target.value.replace(/\D/g, "")
+    );
+  }}
+  maxLength={form.documentType === "RUC" ? 11 : 8}
+  placeholder={
+    form.clientType === "PERSON"
+      ? "Ej: 12345678"
+      : "Ej: 20123456789"
+  }
+  className="h-12"
+/>
             </div>
 
             {form.clientType === "PERSON" && (

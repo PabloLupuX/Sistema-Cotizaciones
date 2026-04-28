@@ -30,7 +30,13 @@ function Products() {
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
-
+  const getApiErrorMessage = (error: any, fallback: string) => {
+    return (
+      error?.response?.data?.message ||
+      error?.response?.data?.title ||
+      fallback
+    );
+  };
   const getProducts = async () => {
     setLoading(true);
 
@@ -45,9 +51,13 @@ function Products() {
 
       setProducts(response.data?.data ?? []);
       setTotalPages(response.data?.totalPages ?? 1);
-    } catch (error) {
-      console.error(error);
-      toast.error("No se pudieron cargar los productos o servicios.");
+    } catch (error: any) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "No se pudieron cargar los productos o servicios."
+        )
+      );
     } finally {
       setLoading(false);
     }
@@ -150,8 +160,10 @@ function Products() {
       await getProducts();
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message ||
-          "No se pudo guardar el producto o servicio.",
+        getApiErrorMessage(
+          error,
+          "No se pudo guardar el producto o servicio."
+        ),
         { id: "save-product" }
       );
     } finally {
@@ -181,8 +193,10 @@ function Products() {
       await getProducts();
     } catch (error: any) {
       toast.error(
-        error.response?.data?.message ||
-          "No se pudo desactivar el producto o servicio.",
+        getApiErrorMessage(
+          error,
+          "No se pudo desactivar el producto o servicio."
+        ),
         { id: "delete-product" }
       );
     } finally {

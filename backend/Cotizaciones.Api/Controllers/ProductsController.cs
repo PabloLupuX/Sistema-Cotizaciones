@@ -20,6 +20,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "view_item")]
         public async Task<IActionResult> GetProducts(
             [FromQuery] string? search,
             [FromQuery] string? type,
@@ -82,6 +83,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "view_item")]
         public async Task<IActionResult> GetProduct(int id)
         {
             var product = await _context.Products
@@ -106,6 +108,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "create_item")]
         public async Task<IActionResult> CreateProduct(CreateProductDto dto)
         {
             if (dto.Type != "Product" && dto.Type != "Service")
@@ -136,6 +139,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPut("{id}")]
+        [Authorize(Policy = "edit_item")]
         public async Task<IActionResult> UpdateProduct(int id, UpdateProductDto dto)
         {
             if (dto.Type != "Product" && dto.Type != "Service")
@@ -167,6 +171,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "delete_item")]
         public async Task<IActionResult> DeleteProduct(int id)
         {
             var product = await _context.Products.FindAsync(id);

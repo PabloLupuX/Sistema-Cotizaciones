@@ -1,4 +1,4 @@
-import { Pencil } from "lucide-react";
+import { Pencil, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,23 +20,42 @@ type Props = {
   loading: boolean;
   onEdit: (role: Role) => void;
 };
-const formatPermissionName = (name: string) => {
-  return name
-    .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
+
+const groupLabels: Record<string, string> = {
+  user: "Usuarios",
+  client: "Clientes",
+  item: "Productos",
+  quote: "Cotizaciones",
+  role: "Roles",
+  report: "Reportes",
+  config: "Configuración",
 };
+
+const getAccessGroups = (permissions: Role["permissions"]) => {
+  const groups = permissions.map((permission) => {
+    const parts = permission.name.split("_");
+
+    const groupKey = parts[1] ?? parts[0];
+
+    return (
+      groupLabels[groupKey] ??
+      groupKey.charAt(0).toUpperCase() + groupKey.slice(1)
+    );
+  });
+
+  return [...new Set(groups)];
+};
+
 function RolesTable({ roles, loading, onEdit }: Props) {
   return (
-
     <Card className="rounded-3xl">
       <CardContent className="p-5">
-        <div className="overflow-hidden border">
+        <div className="overflow-hidden rounded-2xl border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Rol</TableHead>
-                <TableHead>Permisos</TableHead>
+                <TableHead>Accesos</TableHead>
                 <TableHead className="text-right">Acciones</TableHead>
               </TableRow>
             </TableHeader>
@@ -53,7 +72,6 @@ function RolesTable({ roles, loading, onEdit }: Props) {
                       <div className="flex flex-wrap gap-2">
                         <Skeleton className="h-6 w-[100px] rounded-full" />
                         <Skeleton className="h-6 w-[120px] rounded-full" />
-                        <Skeleton className="h-6 w-[90px] rounded-full" />
                       </div>
                     </TableCell>
 
@@ -72,47 +90,68 @@ function RolesTable({ roles, loading, onEdit }: Props) {
                   </TableCell>
                 </TableRow>
               ) : (
-                roles.map((role) => (
-                  <TableRow key={role.id}>
-                    <TableCell>
-                      <p className="font-medium">{role.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        ID #{role.id}
-                      </p>
-                    </TableCell>
+                roles.map((role) => {
+                  const accessGroups = getAccessGroups(role.permissions);
+                  const isAdminRole = role.id === 1 || role.name.toLowerCase() === "admin";
 
-                    <TableCell>
-                      <div className="flex flex-wrap gap-2">
-                        {role.permissions.length > 0 ? (
-                          role.permissions.map((permission) => (
-                            <Badge
-                              key={permission.id}
-                              variant="secondary"
-                              className="rounded-full"
-                            >
-                              {formatPermissionName(permission.name)}
+                  return (
+                    <TableRow key={role.id}>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          <div>
+                            <p className="font-medium">{role.name}</p>
+                            <p className="text-xs text-muted-foreground">
+                              ID #{role.id}
+                            </p>
+                          </div>
+
+                          {isAdminRole && (
+                            <Badge className="rounded-full" variant="default">
+                              <ShieldCheck className="mr-1 h-3 w-3" />
+                              Protegido
                             </Badge>
-                          ))
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            Sin permisos
-                          </span>
-                        )}
-                      </div>
-                    </TableCell>
+                          )}
+                        </div>
+                      </TableCell>
 
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => onEdit(role)}
-                        title="Editar rol"
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
+                      <TableCell>
+                        <div className="flex flex-wrap gap-2">
+                          {accessGroups.length > 0 ? (
+                            accessGroups.map((group) => (
+                              <Badge
+                                key={group}
+                                variant="secondary"
+                                className="rounded-full"
+                              >
+                                {group}
+                              </Badge>
+                            ))
+                          ) : (
+                            <span className="text-sm text-muted-foreground">
+                              Sin accesos
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onEdit(role)}
+                          title={
+                            isAdminRole
+                              ? "El rol administrador no se puede modificar"
+                              : "Editar rol"
+                          }
+                          disabled={isAdminRole}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>

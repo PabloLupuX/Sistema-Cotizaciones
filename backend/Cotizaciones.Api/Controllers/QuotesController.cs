@@ -20,6 +20,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet]
+        [Authorize(Policy = "view_quote")]
         public async Task<IActionResult> GetQuotes(
             [FromQuery] string? search,
             [FromQuery] string? status,
@@ -95,6 +96,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Policy = "view_quote")]
         public async Task<IActionResult> GetQuote(int id)
         {
             var quote = await _context.Quotes
@@ -144,6 +146,7 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPost]
+        [Authorize(Policy = "create_quote")]
         public async Task<IActionResult> CreateQuote(CreateQuoteDto dto)
         {
             var client = await _context.Clients.FindAsync(dto.ClientId);
@@ -240,6 +243,8 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpPatch("{id}/status")]
+        [Authorize(Policy = "edit_quote")]
+
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateQuoteStatusDto dto)
         {
             var quote = await _context.Quotes.FindAsync(id);
@@ -262,6 +267,8 @@ namespace Cotizaciones.Api.Controllers
         }
 
         [HttpDelete("{id}")]
+        [Authorize(Policy = "delete_quote")]
+
         public async Task<IActionResult> DeleteQuote(int id)
         {
             var quote = await _context.Quotes.FindAsync(id);
