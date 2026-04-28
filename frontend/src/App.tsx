@@ -15,6 +15,7 @@ import Unauthorized from "./pages/errors/Unauthorized";
 import Products from "./pages/panel/products/Products";
 import Clients from "./pages/panel/clients/Clients";
 import Quotes from "./pages/panel/quotes/Quotes";
+import Settings from "./pages/panel/settings/Settings";
 
 import { Toaster } from "sonner";
 
@@ -83,6 +84,14 @@ function App() {
   }
 />
 
+<Route
+  path="/settings"
+  element={
+    <PrivateRoute>
+      <Settings />
+    </PrivateRoute>
+  }
+/>
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
           <Route path="*" element={<NotFound />} />

@@ -42,7 +42,7 @@ const menuItems = [
   { label: "Roles y permisos", path: "/roles", icon: Shield, permission: "view_role" },
 
   { label: "Reportes", path: "/reportes", icon: BarChart3, permission: "view_report" },
-  { label: "Configuración", path: "/configuracion", icon: Settings, permission: "view_config" },
+  { label: "Configuración", path: "/settings", icon: Settings, permission: "view_config" },
 ];
 
 function Sidebar({ isOpen, onClose }: SidebarProps) {
