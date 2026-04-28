@@ -93,7 +93,25 @@ function RoleFormDialog({
       };
     });
   };
+    const toggleAllPermissions = (permissionIds: number[]) => {
+    setForm((prev) => {
+      const allSelected = permissionIds.every((id) =>
+        prev.permissionIds.includes(id)
+      );
 
+      return {
+        ...prev,
+        permissionIds: allSelected
+          ? prev.permissionIds.filter((id) => !permissionIds.includes(id))
+          : Array.from(new Set([...prev.permissionIds, ...permissionIds])),
+      };
+    });
+  };
+  const isAllSelected = (permissionIds: number[]) =>
+  permissionIds.every((id) => form.permissionIds.includes(id));
+
+  const isSomeSelected = (permissionIds: number[]) =>
+  permissionIds.some((id) => form.permissionIds.includes(id));
   const groupedPermissions = groupPermissions(permissions);
 
   return (
@@ -130,10 +148,30 @@ function RoleFormDialog({
               <div className="grid gap-4 sm:grid-cols-2">
                 {Object.entries(groupedPermissions).map(([module, perms]) => (
                   <div key={module} className="space-y-2">
-                    <p className="text-sm font-semibold text-muted-foreground">
-                      {moduleLabels[module] ??
-                        module.charAt(0).toUpperCase() + module.slice(1)}
-                    </p>
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-semibold text-muted-foreground">
+                        {moduleLabels[module] ??
+                          module.charAt(0).toUpperCase() + module.slice(1)}
+                      </p>
+
+                      <div className="flex items-center gap-2">
+                        <Checkbox
+                          checked={
+                            isAllSelected(perms.map((p) => p.id))
+                              ? true
+                              : isSomeSelected(perms.map((p) => p.id))
+                              ? "indeterminate"
+                              : false
+                          }
+                          onCheckedChange={() =>
+                            toggleAllPermissions(perms.map((p) => p.id))
+                          }
+                        />
+                        <span className="text-xs text-muted-foreground">
+                          Todos
+                        </span>
+                      </div>
+                    </div>
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       {perms.map((permission) => (

@@ -12,7 +12,7 @@ import {
 import api from "../../api/axios";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+//import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,24 +30,43 @@ function Login() {
     setErrorMessage("");
     setLoading(true);
 
-    try {
-const response = await api.post("/auth/login", {
-  identifier,
-  password,
-});
+  try {
+    console.log("LOGIN START");
 
-localStorage.setItem("token", response.data.token);
-localStorage.setItem("user", JSON.stringify(response.data.user));
-localStorage.setItem("permissions", JSON.stringify(response.data.permissions));
+    const response = await api.post("/auth/login", {
+      identifier,
+      password,
+    });
 
-navigate("/dashboard");
-    } catch (error) {
-      setErrorMessage("Usuario o contraseña incorrectos.");
-      console.error(error);
-    } finally {
-      setLoading(false);
+    console.log("LOGIN OK");
+
+    localStorage.setItem("token", response.data.token);
+    localStorage.setItem("user", JSON.stringify(response.data.user));
+    localStorage.setItem("permissions", JSON.stringify(response.data.permissions));
+
+    navigate("/dashboard");
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    console.log("LOGIN ERROR", error);
+
+    if (error.response) {
+      const data = error.response.data;
+
+      if (typeof data === "string") {
+        setErrorMessage(data);
+      } else {
+        setErrorMessage(data.message || "Error al iniciar sesión.");
+      }
+    } else {
+      setErrorMessage("No se pudo conectar con el servidor.");
     }
-  };
+
+  } finally {
+    console.log("FINALLY");
+    setLoading(false);
+  }
+};
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-8">

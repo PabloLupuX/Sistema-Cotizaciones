@@ -10,6 +10,7 @@ import type { Role, RoleForm, Permission } from "./types";
 import { initialRoleForm } from "./types";
 import RolesTable from "./components/RolesTable";
 import RoleFormDialog from "./components/RoleFormDialog";
+import DeleteRolDialog from "./components/DeleteRolDialog";
 
 function Roles() {
   const [roles, setRoles] = useState<Role[]>([]);
@@ -22,6 +23,8 @@ function Roles() {
   const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [form, setForm] = useState<RoleForm>(initialRoleForm);
 
+  const [deleteOpen, setDeleteOpen] = useState(false);
+const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
   const getRoles = async () => {
     setLoading(true);
 
@@ -47,6 +50,7 @@ function Roles() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getRoles();
     getPermissions();
   }, []);
@@ -55,6 +59,11 @@ function Roles() {
     setEditingRole(null);
     setForm(initialRoleForm);
     setOpen(true);
+  };
+
+  const openDeleteModal = (role: Role) => {
+    setRoleToDelete(role);
+    setDeleteOpen(true);
   };
 
   const openEditModal = (role: Role) => {
@@ -102,6 +111,7 @@ function Roles() {
       setEditingRole(null);
       setForm(initialRoleForm);
       await getRoles();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(error.response?.data?.message || "No se pudo guardar el rol.", {
         id: "save-role",
@@ -120,7 +130,7 @@ function Roles() {
         </Button>
       </div>
 
-      <RolesTable roles={roles} loading={loading} onEdit={openEditModal} />
+      <RolesTable roles={roles} loading={loading} onEdit={openEditModal} onDelete={openDeleteModal}/>
 
       <RoleFormDialog
         open={open}
@@ -131,6 +141,13 @@ function Roles() {
         permissions={permissions}
         saving={saving}
         onSubmit={handleSubmit}
+      />
+
+      <DeleteRolDialog
+        open={deleteOpen}
+        setOpen={setDeleteOpen}
+        role={roleToDelete}
+        onSuccess={getRoles}
       />
     </Layout>
   );

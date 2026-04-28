@@ -12,13 +12,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-
+import { Trash } from "lucide-react";
 import type { Role } from "../types";
 
 type Props = {
   roles: Role[];
   loading: boolean;
   onEdit: (role: Role) => void;
+  onDelete: (role: Role) => void;
 };
 
 const groupLabels: Record<string, string> = {
@@ -46,7 +47,7 @@ const getAccessGroups = (permissions: Role["permissions"]) => {
   return [...new Set(groups)];
 };
 
-function RolesTable({ roles, loading, onEdit }: Props) {
+function RolesTable({ roles, loading, onEdit, onDelete }: Props) {
   return (
     <Card className="rounded-3xl">
       <CardContent className="p-5">
@@ -147,6 +148,15 @@ function RolesTable({ roles, loading, onEdit }: Props) {
                           disabled={isAdminRole}
                         >
                           <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onDelete(role)}
+                          disabled={isAdminRole}
+                          title="Eliminar rol"
+                        >
+                          <Trash className="h-4 w-4" />
                         </Button>
                       </TableCell>
                     </TableRow>

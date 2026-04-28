@@ -31,6 +31,7 @@ function Clients() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
   const [form, setForm] = useState<ClientForm>(initialClientForm);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const getApiErrorMessage = (error: any, fallback: string) => {
     return (
       error?.response?.data?.message ||
@@ -60,6 +61,7 @@ function Clients() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadClients();
   }, [page]);
 
@@ -135,6 +137,7 @@ function Clients() {
       setForm(initialClientForm);
 
       await loadClients();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Error al guardar el cliente"));
     } finally {
@@ -155,6 +158,7 @@ function Clients() {
       setSelectedClient(null);
 
       await loadClients();
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Error al eliminar el cliente"));
     } finally {
