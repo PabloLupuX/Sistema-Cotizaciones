@@ -59,7 +59,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var path = context.HttpContext.Request.Path;
 
                 if (!string.IsNullOrEmpty(accessToken) &&
-                    path.StartsWithSegments("/hubs/presence"))
+     (
+         path.StartsWithSegments("/hubs/presence") ||
+         path.StartsWithSegments("/hubs/dashboard")
+     ))
                 {
                     context.Token = accessToken;
                 }
@@ -194,5 +197,6 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapHub<UserPresenceHub>("/hubs/presence");
+app.MapHub<DashboardHub>("/hubs/dashboard");
 
 app.Run();

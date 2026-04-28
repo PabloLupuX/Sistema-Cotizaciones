@@ -1,0 +1,154 @@
+﻿using Cotizaciones.Api.Data;
+using Cotizaciones.Api.DTOs.Dashboard;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace Cotizaciones.Api.Controllers
+{
+    [ApiController]
+    [Route("api/dashboard")]
+    [Authorize]
+    public class DashboardController : ControllerBase
+    {
+        private readonly AppDbContext _context;
+
+        public DashboardController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> GetDashboard(
+    [FromQuery] DateTime? from,
+    [FromQuery] DateTime? to,
+    [FromQuery] int? month,
+    [FromQuery] int? year
+)
+        {
+            var query = _context.Quotes.AsQueryable();
+
+            if (month.HasValue && year.HasValue)
+            {
+                var monthStart = new DateTime(year.Value, month.Value, 1);
+                var nextMonth = monthStart.AddMonths(1);
+
+                query = query.Where(q =>
+                    q.CreatedAt >= monthStart &&
+                    q.CreatedAt < nextMonth
+                );
+            }
+            else
+            {
+                if (from.HasValue)
+                {
+                    query = query.Where(q => q.CreatedAt >= from.Value.Date);
+                }
+
+                if (to.HasValue)
+                {
+                    var endDate = to.Value.Date.AddDays(1);
+
+                    query = query.Where(q => q.CreatedAt < endDate);
+                }
+            }
+
+            var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
+
+            var currentMonthStart = new DateTime(today.Year, today.Month, 1);
+            var nextCurrentMonth = currentMonthStart.AddMonths(1);
+
+            var currentYearStart = new DateTime(today.Year, 1, 1);
+            var nextCurrentYear = currentYearStart.AddYears(1);
+
+            var totalQuotes = await query.CountAsync();
+
+            var pendingQuotes = await query.CountAsync(q => q.Status == "PENDING");
+            var approvedQuotes = await query.CountAsync(q => q.Status == "APPROVED");
+            var rejectedQuotes = await query.CountAsync(q => q.Status == "REJECTED");
+            var cancelledQuotes = await query.CountAsync(q => q.Status == "CANCELLED");
+
+            var sentQuotes = await query.CountAsync(q => q.Status != "PENDING");
+
+            var quotedValue = await query
+                .SumAsync(q => (decimal?)q.Total) ?? 0;
+
+            var approvedValue = await query
+                .Where(q => q.Status == "APPROVED")
+                .SumAsync(q => (decimal?)q.Total) ?? 0;
+
+            var todayIncome = await _context.Quotes
+                .Where(q =>
+                    q.Status == "APPROVED" &&
+                    q.CreatedAt >= today &&
+                    q.CreatedAt < tomorrow
+                )
+                .SumAsync(q => (decimal?)q.Total) ?? 0;
+
+            var monthIncome = await _context.Quotes
+                .Where(q =>
+                    q.Status == "APPROVED" &&
+                    q.CreatedAt >= currentMonthStart &&
+                    q.CreatedAt < nextCurrentMonth
+                )
+                .SumAsync(q => (decimal?)q.Total) ?? 0;
+
+            var yearIncome = await _context.Quotes
+                .Where(q =>
+                    q.Status == "APPROVED" &&
+                    q.CreatedAt >= currentYearStart &&
+                    q.CreatedAt < nextCurrentYear
+                )
+                .SumAsync(q => (decimal?)q.Total) ?? 0;
+
+            decimal GetPercentage(int value)
+            {
+                return totalQuotes > 0
+                    ? Math.Round((value / (decimal)totalQuotes) * 100, 2)
+                    : 0;
+            }
+
+            var recentQuotes = await query
+                .Include(q => q.Client)
+                .OrderByDescending(q => q.Id)
+                .Take(5)
+                .Select(q => new DashboardRecentQuoteDto
+                {
+                    Id = q.Id,
+                    Number = q.Number,
+                    Status = q.Status,
+                    Total = q.Total,
+                    CreatedAt = q.CreatedAt,
+                    ClientName = q.Client.ClientType == "PERSON"
+                        ? ((q.Client.FirstName ?? "") + " " + (q.Client.LastName ?? "")).Trim()
+                        : q.Client.BusinessName ?? ""
+                })
+                .ToListAsync();
+
+            return Ok(new DashboardResponseDto
+            {
+                TotalQuotes = totalQuotes,
+                PendingQuotes = pendingQuotes,
+                ApprovedQuotes = approvedQuotes,
+                RejectedQuotes = rejectedQuotes,
+                CancelledQuotes = cancelledQuotes,
+                SentQuotes = sentQuotes,
+
+                QuotedValue = quotedValue,
+                ApprovedValue = approvedValue,
+
+                TodayIncome = todayIncome,
+                MonthIncome = monthIncome,
+                YearIncome = yearIncome,
+
+                ApprovedPercentage = GetPercentage(approvedQuotes),
+                PendingPercentage = GetPercentage(pendingQuotes),
+                RejectedPercentage = GetPercentage(rejectedQuotes),
+                CancelledPercentage = GetPercentage(cancelledQuotes),
+
+                RecentQuotes = recentQuotes
+            });
+        }
+    }
+}

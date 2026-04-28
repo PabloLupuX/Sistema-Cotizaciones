@@ -4,6 +4,8 @@ using Cotizaciones.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Cotizaciones.Api.Hubs;
+using Microsoft.AspNetCore.SignalR;
 
 namespace Cotizaciones.Api.Controllers
 {
@@ -13,10 +15,15 @@ namespace Cotizaciones.Api.Controllers
     public class QuotesController : ControllerBase
     {
         private readonly AppDbContext _context;
+        private readonly IHubContext<DashboardHub> _dashboardHub;
 
-        public QuotesController(AppDbContext context)
+        public QuotesController(
+            AppDbContext context,
+            IHubContext<DashboardHub> dashboardHub
+        )
         {
             _context = context;
+            _dashboardHub = dashboardHub;
         }
 
         [HttpGet]
@@ -225,7 +232,7 @@ namespace Cotizaciones.Api.Controllers
 
             _context.Quotes.Add(quote);
             await _context.SaveChangesAsync();
-
+            await DashboardHub.NotifyDashboardUpdated(_dashboardHub);
             return Ok(new
             {
                 message = "Cotización creada correctamente.",
@@ -263,6 +270,8 @@ namespace Cotizaciones.Api.Controllers
 
             await _context.SaveChangesAsync();
 
+            await DashboardHub.NotifyDashboardUpdated(_dashboardHub);
+
             return Ok(new { message = "Estado actualizado correctamente." });
         }
 
@@ -278,6 +287,8 @@ namespace Cotizaciones.Api.Controllers
 
             _context.Quotes.Remove(quote);
             await _context.SaveChangesAsync();
+
+            await DashboardHub.NotifyDashboardUpdated(_dashboardHub);
 
             return Ok(new { message = "Cotización eliminada correctamente." });
         }
