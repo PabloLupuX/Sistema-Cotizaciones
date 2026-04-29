@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import type { QuoteDetail, QuoteStatus } from "../types";
-import { generateQuotePdf } from "../utils/quotePdf";
+import { downloadQuotePdf } from "../utils/quotePdf";
 import { useNavigate } from "react-router-dom";
-import api from "@/api/axios";
 import {
   Dialog,
   DialogContent,
@@ -35,6 +34,7 @@ function ViewQuoteDialog({
 
   useEffect(() => {
     if (quote) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus(quote.status);
     }
   }, [quote]);
@@ -53,26 +53,7 @@ function ViewQuoteDialog({
         return "Pendiente";
     }
   };
-const handleDownloadPdf = async () => {
-  if (!quote) return;
 
-  try {
-    const response = await api.get("/company-settings");
-
-    const company = response.data;
-
-    if (!company) {
-      toast.error("Debe configurar los datos de la empresa primero.");
-      navigate("/settings");
-      return;
-    }
-
-    await generateQuotePdf(quote, company);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
-    toast.error("No se pudo generar el PDF.");
-  }
-};
   const getStatusClass = (status: QuoteStatus) => {
     switch (status) {
       case "APPROVED":
@@ -111,19 +92,31 @@ const handleDownloadPdf = async () => {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={handleDownloadPdf}
-                      disabled={saving}
-                    >
-                      Descargar PDF
-                    </Button>
+                  <Badge className={getStatusClass(quote.status)}>
+                    {getStatusLabel(quote.status)}
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    className="w-full mt-2"
+                    onClick={async () => {
+                      try {
+                        await downloadQuotePdf(quote.id);
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      } catch (error: any) {
+                        const message =
+                          error?.response?.data?.message ||
+                          "No se pudo generar el PDF.";
 
-                    <Badge className={getStatusClass(quote.status)}>
-                      {getStatusLabel(quote.status)}
-                    </Badge>
-                  </div>
+                        if (message.includes("empresa")) {
+                          navigate("/settings");
+                        }
+
+                        toast.error(message);
+                      }
+                    }}
+                  >
+                    Descargar PDF
+                  </Button>
                 </div>
 
                 <div className="flex gap-2">
