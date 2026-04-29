@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import type { QuoteDetail, QuoteStatus } from "../types";
-import { generateQuotePdf } from "../utils/quotePdf";
+import { getQuotePdfBlob, downloadBlobPdf } from "../utils/quotePdf";
+import QuotePdfPreviewDialog from "./QuotePdfPreviewDialog";
 import { useNavigate } from "react-router-dom";
-import api from "@/api/axios";
 import {
   Dialog,
   DialogContent,
@@ -32,9 +32,12 @@ function ViewQuoteDialog({
 }: Props) {
   const navigate = useNavigate();
   const [status, setStatus] = useState<QuoteStatus>("PENDING");
-
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [openPdf, setOpenPdf] = useState(false);
+  const [pdfBlob, setPdfBlob] = useState<Blob | null>(null);
   useEffect(() => {
     if (quote) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus(quote.status);
     }
   }, [quote]);
@@ -53,26 +56,7 @@ function ViewQuoteDialog({
         return "Pendiente";
     }
   };
-const handleDownloadPdf = async () => {
-  if (!quote) return;
 
-  try {
-    const response = await api.get("/company-settings");
-
-    const company = response.data;
-
-    if (!company) {
-      toast.error("Debe configurar los datos de la empresa primero.");
-      navigate("/settings");
-      return;
-    }
-
-    await generateQuotePdf(quote, company);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
-    toast.error("No se pudo generar el PDF.");
-  }
-};
   const getStatusClass = (status: QuoteStatus) => {
     switch (status) {
       case "APPROVED":
@@ -86,12 +70,15 @@ const handleDownloadPdf = async () => {
     }
   };
 
-  return (
+return (
+  <>
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="w-[95vw] !max-w-[1050px] rounded-3xl p-0">
         <div className="max-h-[88vh] overflow-y-auto">
           <div className="border-b px-10 py-7">
             <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+
+              {/* IZQUIERDA */}
               <DialogHeader>
                 <DialogTitle className="text-2xl font-bold">
                   Cotización {quote.number}
@@ -100,9 +87,48 @@ const handleDownloadPdf = async () => {
                 <DialogDescription>
                   Detalle completo de la cotización seleccionada.
                 </DialogDescription>
+
+                {/* 🔥 BOTÓN AQUÍ (fuera del card) */}
+                <div className="mt-4">
+                  <Button
+                    variant="outline"
+                    onClick={async () => {
+                      try {
+                        const blob = await getQuotePdfBlob(quote.id);
+                        const url = window.URL.createObjectURL(blob);
+
+                        setPdfBlob(blob);
+                        setPdfUrl(url);
+                        setOpenPdf(true);
+                      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                      } catch (error: any) {
+                        let message = "No se pudo generar el PDF.";
+
+                        try {
+                          const text = await error.response.data.text();
+                          const json = JSON.parse(text);
+                          message = json.message || message;
+                        // eslint-disable-next-line no-empty
+                        } catch {}
+
+                        if (message.toLowerCase().includes("empresa")) {
+                          toast.error("No hay datos de empresa. Completa la configuración.");
+                          navigate("/settings");
+                          return;
+                        }
+
+                        toast.error(message);
+                      }
+                    }}
+                  >
+                    Descargar PDF
+                  </Button>
+                </div>
               </DialogHeader>
 
+              {/* DERECHA (RECUADRO ESTADO) */}
               <div className="w-full rounded-2xl border bg-muted/20 p-4 md:w-[370px]">
+
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <div>
                     <p className="text-sm font-semibold">Estado global</p>
@@ -111,19 +137,9 @@ const handleDownloadPdf = async () => {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={handleDownloadPdf}
-                      disabled={saving}
-                    >
-                      Descargar PDF
-                    </Button>
-
-                    <Badge className={getStatusClass(quote.status)}>
-                      {getStatusLabel(quote.status)}
-                    </Badge>
-                  </div>
+                  <Badge className={getStatusClass(quote.status)}>
+                    {getStatusLabel(quote.status)}
+                  </Badge>
                 </div>
 
                 <div className="flex gap-2">
@@ -245,6 +261,16 @@ const handleDownloadPdf = async () => {
         </div>
       </DialogContent>
     </Dialog>
+    <QuotePdfPreviewDialog
+        open={openPdf}
+        setOpen={setOpenPdf}
+        pdfUrl={pdfUrl}
+        onDownload={() => {
+          if (!pdfBlob) return;
+          downloadBlobPdf(pdfBlob, `${quote.number}-${quote.client.fullName}-${quote.id}.pdf`);
+        }}
+      />
+    </>
   );
 }
 
