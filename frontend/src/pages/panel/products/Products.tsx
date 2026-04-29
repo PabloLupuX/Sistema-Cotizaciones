@@ -25,6 +25,7 @@ function Products() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
 const firstSearchRender = useRef(true);
+const isFirstLoad = useRef(true);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -37,31 +38,38 @@ const firstSearchRender = useRef(true);
       fallback
     );
   };
-  const getProducts = async () => {
+const getProducts = async () => {
+  if (isFirstLoad.current) {
     setLoading(true);
+  }
 
-    try {
-      const response = await api.get("/products", {
-        params: {
-          search,
-          page,
-          perPage: 10,
-        },
-      });
+  try {
+    const response = await api.get("/products", {
+      params: {
+        search,
+        page,
+        perPage: 10,
+      },
+    });
 
-      setProducts(response.data?.data ?? []);
-      setTotalPages(response.data?.totalPages ?? 1);
-    } catch (error: any) {
-      toast.error(
-        getApiErrorMessage(
-          error,
-          "No se pudieron cargar los productos o servicios."
-        )
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    setProducts(response.data?.data ?? []);
+    setTotalPages(response.data?.totalPages ?? 1);
+  } catch (error: any) {
+    toast.error(
+      getApiErrorMessage(
+        error,
+        "No se pudieron cargar los productos o servicios."
+      )
+    );
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+};
+
+useEffect(() => {
+  getProducts();
+}, [page]);
 
 useEffect(() => {
   if (firstSearchRender.current) {
@@ -79,6 +87,7 @@ useEffect(() => {
 
   return () => clearTimeout(timer);
 }, [search]);
+
 
   const openCreateModal = () => {
     setEditingProduct(null);

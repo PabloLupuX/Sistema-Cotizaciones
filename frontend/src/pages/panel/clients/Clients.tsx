@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Layout from "@/components/layout/Layout";
 import api from "@/api/axios";
 
@@ -23,6 +23,8 @@ function Clients() {
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const firstSearchRender = useRef(true);
+const isFirstLoad = useRef(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -39,41 +41,49 @@ function Clients() {
       fallback
     );
   };
-  const loadClients = async () => {
-    try {
-      setLoading(true);
+const loadClients = async () => {
+  if (isFirstLoad.current) {
+    setLoading(true);
+  }
 
-      const response = await api.get("/clients", {
-        params: {
-          search,
-          page,
-          perPage,
-        },
-      });
+  try {
+    const response = await api.get("/clients", {
+      params: {
+        search,
+        page,
+        perPage,
+      },
+    });
 
-      setClients(response.data?.data ?? []);
-      setTotalPages(response.data?.totalPages ?? 1);
-    } catch {
-      toast.error("Error al cargar los clientes");
-    } finally {
-      setLoading(false);
-    }
-  };
+    setClients(response.data?.data ?? []);
+    setTotalPages(response.data?.totalPages ?? 1);
+  } catch (error: any) {
+    toast.error(getApiErrorMessage(error, "Error al cargar los clientes"));
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+};
+useEffect(() => {
+  loadClients();
+}, [page]);
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadClients();
-  }, [page]);
+useEffect(() => {
+  if (firstSearchRender.current) {
+    firstSearchRender.current = false;
+    return;
+  }
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setPage(1);
+  const timeout = setTimeout(() => {
+    if (page === 1) {
       loadClients();
-    }, 400);
+    } else {
+      setPage(1);
+    }
+  }, 400);
 
-    return () => clearTimeout(timeout);
-  }, [search]);
-
+  return () => clearTimeout(timeout);
+}, [search]);
   const openCreate = () => {
     setEditingClient(null);
     setForm(initialClientForm);
