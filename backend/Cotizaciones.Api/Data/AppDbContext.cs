@@ -122,12 +122,9 @@ namespace Cotizaciones.Api.Data
                 new Permission { Id = 23, Name = "edit_role" },
                 new Permission { Id = 24, Name = "delete_role" },
 
-                // REPORTS
-                new Permission { Id = 25, Name = "view_report" },
-
                 // CONFIG
-                new Permission { Id = 26, Name = "view_config" },
-                new Permission { Id = 27, Name = "edit_config" }
+                new Permission { Id = 25, Name = "view_config" },
+                new Permission { Id = 26, Name = "edit_config" }
             );
 
             modelBuilder.Entity<RolePermission>().HasData(
@@ -154,7 +151,6 @@ namespace Cotizaciones.Api.Data
                 new RolePermission { RoleId = 1, PermissionId = 24 },
                 new RolePermission { RoleId = 1, PermissionId = 25 },
                 new RolePermission { RoleId = 1, PermissionId = 26 },
-                new RolePermission { RoleId = 1, PermissionId = 27 },
 
                 // SECRETARIO
                 new RolePermission { RoleId = 2, PermissionId = 5 },

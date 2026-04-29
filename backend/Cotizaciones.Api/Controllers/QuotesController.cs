@@ -219,15 +219,15 @@ namespace Cotizaciones.Api.Controllers
                 Number = quoteNumber,
                 ClientId = dto.ClientId,
                 Status = "PENDING",
-                IssueDate = DateTime.Now,
-                ExpirationDate = dto.ExpirationDate ?? DateTime.Now.AddDays(7),
                 Subtotal = subtotal,
                 Discount = dto.Discount,
                 Tax = tax,
                 Total = total,
                 Notes = dto.Notes?.Trim(),
                 Items = items,
-                CreatedAt = DateTime.Now
+                IssueDate = DateTime.UtcNow,
+                ExpirationDate = dto.ExpirationDate?.ToUniversalTime() ?? DateTime.UtcNow.AddDays(7),
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.Quotes.Add(quote);

@@ -106,10 +106,50 @@ function Clients() {
     setSelectedClient(client);
     setDeleteOpen(true);
   };
+const validateClientForm = () => {
+  const documentNumber = form.documentNumber.trim();
 
+  if (!documentNumber) {
+    toast.error("Ingrese el número de documento.");
+    return false;
+  }
+
+  if (form.documentType === "DNI" && documentNumber.length !== 8) {
+    toast.error("El DNI debe tener 8 dígitos.");
+    return false;
+  }
+
+  if (form.documentType === "RUC" && documentNumber.length !== 11) {
+    toast.error("El RUC debe tener 11 dígitos.");
+    return false;
+  }
+
+  if (form.clientType === "PERSON") {
+    if (!form.firstName.trim()) {
+      toast.error("Ingrese los nombres del cliente.");
+      return false;
+    }
+
+    if (!form.lastName.trim()) {
+      toast.error("Ingrese los apellidos del cliente.");
+      return false;
+    }
+  }
+
+  if (form.clientType === "COMPANY") {
+    if (!form.businessName.trim()) {
+      toast.error("Ingrese la razón social.");
+      return false;
+    }
+  }
+
+  return true;
+};
   const handleSubmit = async () => {
-    try {
-      setSaving(true);
+     if (!validateClientForm()) return;
+
+  try {
+    setSaving(true);
 
       const payload = {
         ...form,
@@ -119,9 +159,9 @@ function Clients() {
         businessName:
           form.clientType === "COMPANY" ? form.businessName.trim() : null,
         tradeName: form.clientType === "COMPANY" ? form.tradeName.trim() : null,
-        phone: form.phone.trim(),
-        email: form.email.trim(),
-        address: form.address.trim(),
+        phone: form.phone.trim() || null,
+email: form.email.trim() || null,
+address: form.address.trim() || null,
       };
 
       if (editingClient) {

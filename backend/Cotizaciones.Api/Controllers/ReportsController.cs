@@ -25,15 +25,20 @@ namespace Cotizaciones.Api.Controllers
             [FromQuery] DateTime? to
         )
         {
-            var endDate = (to ?? DateTime.Today).Date.AddDays(1).AddTicks(-1);
-            var startDate = (from ?? DateTime.Today.AddDays(-30)).Date;
+            var startDate = from.HasValue
+    ? DateTime.SpecifyKind(from.Value.Date, DateTimeKind.Utc)
+    : DateTime.UtcNow.Date.AddDays(-30);
+
+            var endDate = to.HasValue
+                ? DateTime.SpecifyKind(to.Value.Date.AddDays(1), DateTimeKind.Utc)
+                : DateTime.UtcNow.Date.AddDays(1);
 
             if (startDate > endDate)
                 return BadRequest(new { message = "La fecha inicial no puede ser mayor a la fecha final." });
 
             var query = _context.Quotes
                 .AsNoTracking()
-                .Where(q => q.CreatedAt >= startDate && q.CreatedAt <= endDate);
+                .Where(q => q.CreatedAt >= startDate && q.CreatedAt < endDate);
 
             var quotes = await query.ToListAsync();
 
@@ -75,7 +80,7 @@ namespace Cotizaciones.Api.Controllers
         [Authorize(Policy = "view_report")]
         public async Task<IActionResult> GetTodayQuotesReport()
         {
-            var today = DateTime.Today;
+            var today = DateTime.UtcNow.Date;
             var tomorrow = today.AddDays(1);
 
             var quotes = await _context.Quotes

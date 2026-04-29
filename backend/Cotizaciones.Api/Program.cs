@@ -168,12 +168,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("delete_role", policy =>
         policy.RequireClaim("permission", "delete_role"));
 
-
-    // REPORTS
-    options.AddPolicy("view_report", policy =>
-        policy.RequireClaim("permission", "view_report"));
-
-
     // CONFIG
     options.AddPolicy("view_config", policy =>
         policy.RequireClaim("permission", "view_config"));

@@ -125,7 +125,7 @@ namespace Cotizaciones.Api.Controllers
                 BasePrice = dto.BasePrice,
                 Sku = dto.Sku?.Trim(),
                 IsActive = true,
-                CreatedAt = DateTime.Now
+                CreatedAt = DateTime.UtcNow
             };
 
             _context.Products.Add(product);
@@ -159,7 +159,7 @@ namespace Cotizaciones.Api.Controllers
             product.BasePrice = dto.BasePrice;
             product.Sku = dto.Sku?.Trim();
             product.IsActive = dto.IsActive;
-            product.UpdatedAt = DateTime.Now;
+            product.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 

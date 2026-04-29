@@ -98,12 +98,6 @@ const menuGroups: MenuGroup[] = [
     title: "Administración",
     items: [
       {
-        label: "Reportes",
-        path: "/reports",
-        icon: BarChart3,
-        permission: "view_report",
-      },
-      {
         label: "Configuración",
         path: "/settings",
         icon: Settings,
