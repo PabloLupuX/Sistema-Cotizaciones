@@ -461,32 +461,7 @@ function Dashboard() {
 
               <Separator />
 
-              <div className="flex items-center justify-between rounded-2xl bg-muted/50 p-4">
-                <span className="text-sm text-muted-foreground">
-                  Ingresos de hoy
-                </span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {formatCurrency(dashboard.todayIncome)}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-2xl bg-muted/50 p-4">
-                <span className="text-sm text-muted-foreground">
-                  Ingresos del mes
-                </span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {formatCurrency(dashboard.monthIncome)}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between rounded-2xl bg-muted/50 p-4">
-                <span className="text-sm text-muted-foreground">
-                  Ingresos del año
-                </span>
-                <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                  {formatCurrency(dashboard.yearIncome)}
-                </span>
-              </div>
+           
             </div>
           </CardContent>
         </Card>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
@@ -24,7 +24,7 @@ function Products() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
+const firstSearchRender = useRef(true);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -63,18 +63,22 @@ function Products() {
     }
   };
 
-  useEffect(() => {
-    getProducts();
-  }, [page]);
+useEffect(() => {
+  if (firstSearchRender.current) {
+    firstSearchRender.current = false;
+    return;
+  }
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setPage(1);
+  const timer = setTimeout(() => {
+    if (page === 1) {
       getProducts();
-    }, 400);
+    } else {
+      setPage(1);
+    }
+  }, 400);
 
-    return () => clearTimeout(timer);
-  }, [search]);
+  return () => clearTimeout(timer);
+}, [search]);
 
   const openCreateModal = () => {
     setEditingProduct(null);
