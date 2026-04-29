@@ -137,7 +137,7 @@ namespace Cotizaciones.Api.Controllers
                 ? null
                 : dto.LogoUrl.Trim();
 
-            setting.UpdatedAt = DateTime.Now;
+            setting.UpdatedAt = DateTime.UtcNow;
         }
 
         private static void ApplyValues(CompanySetting setting, UpdateCompanySettingDto dto)
@@ -175,7 +175,7 @@ namespace Cotizaciones.Api.Controllers
                 ? null
                 : dto.LogoUrl.Trim();
 
-            setting.UpdatedAt = DateTime.Now;
+            setting.UpdatedAt = DateTime.UtcNow;
         }
 
         private static string GetDefaultQuoteTerms()
