@@ -292,5 +292,26 @@ namespace Cotizaciones.Api.Controllers
 
             return Ok(new { message = "Cotización eliminada correctamente." });
         }
+        [HttpGet("{id}/pdf")]
+        [Authorize(Policy = "view_quote")]
+        public async Task<IActionResult> DownloadPdf(int id)
+        {
+            var quote = await _context.Quotes
+                .Include(q => q.Client)
+                .Include(q => q.Items)
+                .FirstOrDefaultAsync(q => q.Id == id);
+
+            if (quote == null)
+                return NotFound(new { message = "Cotización no encontrada." });
+
+            var company = await _context.CompanySettings.FirstOrDefaultAsync();
+
+            if (company == null)
+                return BadRequest(new { message = "Debe configurar los datos de la empresa antes de generar el PDF." });
+
+            var pdfBytes = QuotePdfGenerator.Generate(quote, company);
+
+            return File(pdfBytes, "application/pdf", $"{quote.Number}.pdf");
+        }
     }
 }

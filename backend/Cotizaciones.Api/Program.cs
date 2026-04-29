@@ -7,11 +7,11 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using Cotizaciones.Api.Hubs;
 using Cotizaciones.Api.Seeders;
-
+using QuestPDF.Infrastructure;
 Env.Load();
 
 var builder = WebApplication.CreateBuilder(args);
-
+QuestPDF.Settings.License = LicenseType.Community;
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
