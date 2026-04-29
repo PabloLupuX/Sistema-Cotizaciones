@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { QuoteDetail, QuoteStatus } from "../types";
-
+import { generateQuotePdf } from "../utils/quotePdf";
+import { useNavigate } from "react-router-dom";
+import api from "@/api/axios";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +13,7 @@ import {
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 type Props = {
   open: boolean;
@@ -27,6 +30,7 @@ function ViewQuoteDialog({
   saving,
   onUpdateStatus,
 }: Props) {
+  const navigate = useNavigate();
   const [status, setStatus] = useState<QuoteStatus>("PENDING");
 
   useEffect(() => {
@@ -49,7 +53,26 @@ function ViewQuoteDialog({
         return "Pendiente";
     }
   };
+const handleDownloadPdf = async () => {
+  if (!quote) return;
 
+  try {
+    const response = await api.get("/company-settings");
+
+    const company = response.data;
+
+    if (!company) {
+      toast.error("Debe configurar los datos de la empresa primero.");
+      navigate("/settings");
+      return;
+    }
+
+    await generateQuotePdf(quote, company);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    toast.error("No se pudo generar el PDF.");
+  }
+};
   const getStatusClass = (status: QuoteStatus) => {
     switch (status) {
       case "APPROVED":
@@ -88,9 +111,19 @@ function ViewQuoteDialog({
                     </p>
                   </div>
 
-                  <Badge className={getStatusClass(quote.status)}>
-                    {getStatusLabel(quote.status)}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={handleDownloadPdf}
+                      disabled={saving}
+                    >
+                      Descargar PDF
+                    </Button>
+
+                    <Badge className={getStatusClass(quote.status)}>
+                      {getStatusLabel(quote.status)}
+                    </Badge>
+                  </div>
                 </div>
 
                 <div className="flex gap-2">
