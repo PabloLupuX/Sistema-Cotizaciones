@@ -326,7 +326,7 @@ namespace Cotizaciones.Api.Controllers
 
             await _context.SaveChangesAsync();
 
-            // 🚨 Si lo desactivas → lo botamos del sistema
+            // Si lo desactivas → lo botamos del sistema
             if (!user.IsActive)
             {
                 await UserPresenceHub.ForceLogoutUser(id, _hubContext);

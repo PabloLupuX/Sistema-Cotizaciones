@@ -99,7 +99,7 @@ const menuGroups: MenuGroup[] = [
     items: [
       {
         label: "Reportes",
-        path: "/reportes",
+        path: "/reports",
         icon: BarChart3,
         permission: "view_report",
       },

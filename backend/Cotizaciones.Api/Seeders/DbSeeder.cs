@@ -23,7 +23,7 @@ namespace Cotizaciones.Api.Seeders
                     Username = "admin",
                     Name = "Pablo Isaac Lupu Garcia",
                     Email = "pablolupux@gmail.com",
-                    BirthDate = new DateTime(1990, 1, 1),
+                    BirthDate = new DateTime(1990, 1, 1, 0, 0, 0, DateTimeKind.Utc),
                     DocumentType = "DNI",
                     DocumentNumber = "76440321",
                     RoleId = 1
@@ -43,7 +43,7 @@ namespace Cotizaciones.Api.Seeders
                     Username = "KCHOZOSA27",
                     Name = "Karin Hair Chozo Santamaria",
                     Email = "karinsntmr@gmail.com",
-                    BirthDate = new DateTime(2003, 6, 27),
+                    BirthDate = new DateTime(2003, 6, 27, 0, 0, 0, DateTimeKind.Utc),
                     DocumentType = "DNI",
                     DocumentNumber = "77424596",
                     RoleId = 1

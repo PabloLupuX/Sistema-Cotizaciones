@@ -141,10 +141,10 @@ namespace Cotizaciones.Api.Controllers
                 BusinessName = dto.ClientType == "COMPANY" ? dto.BusinessName : null,
                 TradeName = dto.ClientType == "COMPANY" ? dto.TradeName : null,
 
-                Phone = dto.Phone,
-                Email = dto.Email,
-                Address = dto.Address,
-                CreatedAt = DateTime.Now
+                Phone = string.IsNullOrWhiteSpace(dto.Phone) ? null : dto.Phone,
+                Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email,
+                Address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address,
+                CreatedAt = DateTime.UtcNow
             };
 
             try
@@ -206,9 +206,9 @@ namespace Cotizaciones.Api.Controllers
             client.BusinessName = dto.ClientType == "COMPANY" ? dto.BusinessName : null;
             client.TradeName = dto.ClientType == "COMPANY" ? dto.TradeName : null;
 
-            client.Phone = dto.Phone;
-            client.Email = dto.Email;
-            client.Address = dto.Address;
+            client.Phone = string.IsNullOrWhiteSpace(dto.Phone) ? null : dto.Phone;
+            client.Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email;
+            client.Address = string.IsNullOrWhiteSpace(dto.Address) ? null : dto.Address;
 
             try
             {

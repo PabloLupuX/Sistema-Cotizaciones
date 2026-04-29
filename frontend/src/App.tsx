@@ -17,6 +17,7 @@ import Clients from "./pages/panel/clients/Clients";
 import Quotes from "./pages/panel/quotes/Quotes";
 import Settings from "./pages/panel/settings/Settings";
 import AuthRealtime from "./realtime/AuthRealtime";
+import Reports from "./pages/panel/reports/Reports";
 
 import { Toaster } from "sonner";
 
@@ -92,6 +93,15 @@ function App() {
                 <PermissionRoute permission="view_quote">
                   <Quotes />
                 </PermissionRoute>
+              </PrivateRoute>
+            }
+          />
+
+          <Route
+            path="/reports"
+            element={
+              <PrivateRoute>
+                <Reports />
               </PrivateRoute>
             }
           />

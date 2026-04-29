@@ -208,7 +208,7 @@ function Dashboard() {
           </p>
         </div>
 
-        <Button className="rounded-xl" onClick={() => navigate("/quotes/create")}>
+       <Button className="rounded-xl" onClick={() => navigate("/quotes?create=1")}>
           <Plus className="mr-2 h-4 w-4" />
           Nueva cotización
         </Button>

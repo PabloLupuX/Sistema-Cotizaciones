@@ -21,7 +21,7 @@ import QuotesTable from "./components/QuotesTable";
 import QuoteFormDialog from "./components/QuoteFormDialog";
 import DeleteQuoteDialog from "./components/DeleteQuoteDialog";
 import ViewQuoteDialog from "./components/ViewQuoteDialog";
-
+import { useSearchParams } from "react-router-dom";
 function Quotes() {
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [clients, setClients] = useState<ClientOption[]>([]);
@@ -41,7 +41,7 @@ function Quotes() {
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [openView, setOpenView] = useState(false);
-
+const [searchParams, setSearchParams] = useSearchParams();
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -76,7 +76,12 @@ function Quotes() {
       setLoading(false);
     }
   };
-
+useEffect(() => {
+  if (searchParams.get("create") === "1") {
+    openCreateModal();
+    setSearchParams({});
+  }
+}, [searchParams]);
   const getClients = async () => {
     const response = await api.get("/clients", {
       params: {

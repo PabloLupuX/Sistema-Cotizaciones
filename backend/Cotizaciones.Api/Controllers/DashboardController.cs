@@ -30,7 +30,15 @@ namespace Cotizaciones.Api.Controllers
 
             if (month.HasValue && year.HasValue)
             {
-                var monthStart = new DateTime(year.Value, month.Value, 1);
+                var monthStart = new DateTime(
+    year.Value,
+    month.Value,
+    1,
+    0,
+    0,
+    0,
+    DateTimeKind.Utc
+);
                 var nextMonth = monthStart.AddMonths(1);
 
                 query = query.Where(q =>
@@ -42,24 +50,44 @@ namespace Cotizaciones.Api.Controllers
             {
                 if (from.HasValue)
                 {
-                    query = query.Where(q => q.CreatedAt >= from.Value.Date);
+                    var startDate = DateTime.SpecifyKind(from.Value.Date, DateTimeKind.Utc);
+                    query = query.Where(q => q.CreatedAt >= startDate);
                 }
 
                 if (to.HasValue)
                 {
-                    var endDate = to.Value.Date.AddDays(1);
+                    var endDate = DateTime.SpecifyKind(to.Value.Date.AddDays(1), DateTimeKind.Utc);
 
                     query = query.Where(q => q.CreatedAt < endDate);
                 }
             }
 
-            var today = DateTime.Today;
+
+            var today = DateTime.UtcNow.Date;
             var tomorrow = today.AddDays(1);
 
-            var currentMonthStart = new DateTime(today.Year, today.Month, 1);
+            var currentMonthStart = new DateTime(
+                today.Year,
+                today.Month,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc
+            );
+
             var nextCurrentMonth = currentMonthStart.AddMonths(1);
 
-            var currentYearStart = new DateTime(today.Year, 1, 1);
+            var currentYearStart = new DateTime(
+                today.Year,
+                1,
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Utc
+            );
+
             var nextCurrentYear = currentYearStart.AddYears(1);
 
             var totalQuotes = await query.CountAsync();

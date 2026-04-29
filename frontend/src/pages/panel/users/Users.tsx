@@ -32,7 +32,7 @@ function Users() {
 
   const [form, setForm] = useState<UserForm>(initialUserForm);
 
-  // ✅ ESCUCHA EVENTOS DE SIGNALR
+  // ESCUCHA EVENTOS DE SIGNALR
   useEffect(() => {
     const handleStatus = (event: Event) => {
       const e = event as CustomEvent<{
@@ -95,14 +95,22 @@ function Users() {
     }
   };
 
-  const getRoles = async () => {
-    try {
-      const response = await api.get("/roles");
-      setRoles(response.data ?? []);
-    } catch (error) {
-      console.error("Error al listar roles", error);
-    }
-  };
+const getRoles = async () => {
+  try {
+    const response = await api.get("/roles", {
+      params: {
+        page: 1,
+        perPage: 100,
+      },
+    });
+
+    setRoles(response.data?.data ?? []);
+  } catch (error: any) {
+    toast.error(
+      error.response?.data?.message || "Error al listar roles."
+    );
+  }
+};
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
