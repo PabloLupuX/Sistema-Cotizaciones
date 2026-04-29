@@ -20,74 +20,80 @@ function Products() {
 
   const [form, setForm] = useState<ProductForm>(initialProductForm);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-const firstSearchRender = useRef(true);
-const isFirstLoad = useRef(true);
+
+  const firstFilterRender = useRef(true);
+  const isFirstLoad = useRef(true);
+
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+
   const getApiErrorMessage = (error: any, fallback: string) => {
-    return (
-      error?.response?.data?.message ||
-      error?.response?.data?.title ||
-      fallback
-    );
+    return error?.response?.data?.message || error?.response?.data?.title || fallback;
   };
-const getProducts = async () => {
-  if (isFirstLoad.current) {
-    setLoading(true);
-  }
 
-  try {
-    const response = await api.get("/products", {
-      params: {
-        search,
-        page,
-        perPage: 10,
-      },
-    });
-
-    setProducts(response.data?.data ?? []);
-    setTotalPages(response.data?.totalPages ?? 1);
-  } catch (error: any) {
-    toast.error(
-      getApiErrorMessage(
-        error,
-        "No se pudieron cargar los productos o servicios."
-      )
-    );
-  } finally {
-    setLoading(false);
-    isFirstLoad.current = false;
-  }
-};
-
-useEffect(() => {
-  getProducts();
-}, [page]);
-
-useEffect(() => {
-  if (firstSearchRender.current) {
-    firstSearchRender.current = false;
-    return;
-  }
-
-  const timer = setTimeout(() => {
-    if (page === 1) {
-      getProducts();
-    } else {
-      setPage(1);
+  const getProducts = async (currentPage = page) => {
+    if (isFirstLoad.current) {
+      setLoading(true);
     }
-  }, 400);
 
-  return () => clearTimeout(timer);
-}, [search]);
+    try {
+      const response = await api.get("/products", {
+        params: {
+          search: search || undefined,
+          page: currentPage,
+          perPage: 10,
+          isActive:
+            statusFilter === "active"
+              ? true
+              : statusFilter === "inactive"
+              ? false
+              : undefined,
+        },
+      });
 
+      setProducts(response.data?.data ?? []);
+      setTotalPages(response.data?.totalPages ?? 1);
+    } catch (error: any) {
+      toast.error(
+        getApiErrorMessage(
+          error,
+          "No se pudieron cargar los productos o servicios."
+        )
+      );
+    } finally {
+      setLoading(false);
+      isFirstLoad.current = false;
+    }
+  };
+
+  useEffect(() => {
+    getProducts(page);
+  }, [page]);
+
+  useEffect(() => {
+    if (firstFilterRender.current) {
+      firstFilterRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (page === 1) {
+        getProducts(1);
+      } else {
+        setPage(1);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search, statusFilter]);
 
   const openCreateModal = () => {
     setEditingProduct(null);
@@ -154,13 +160,11 @@ useEffect(() => {
 
       if (editingProduct) {
         await api.put(`/products/${editingProduct.id}`, payload);
-
         toast.success("Producto o servicio actualizado correctamente.", {
           id: "save-product",
         });
       } else {
         await api.post("/products", payload);
-
         toast.success("Producto o servicio creado correctamente.", {
           id: "save-product",
         });
@@ -170,13 +174,10 @@ useEffect(() => {
       setEditingProduct(null);
       setForm(initialProductForm);
 
-      await getProducts();
+      await getProducts(page);
     } catch (error: any) {
       toast.error(
-        getApiErrorMessage(
-          error,
-          "No se pudo guardar el producto o servicio."
-        ),
+        getApiErrorMessage(error, "No se pudo guardar el producto o servicio."),
         { id: "save-product" }
       );
     } finally {
@@ -203,7 +204,7 @@ useEffect(() => {
       setOpenDelete(false);
       setProductToDelete(null);
 
-      await getProducts();
+      await getProducts(page);
     } catch (error: any) {
       toast.error(
         getApiErrorMessage(
@@ -233,6 +234,8 @@ useEffect(() => {
         products={products}
         search={search}
         setSearch={setSearch}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
         loading={loading}
         page={page}
         totalPages={totalPages}
