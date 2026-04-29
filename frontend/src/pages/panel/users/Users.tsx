@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Layout from "@/components/layout/Layout";
 import api from "@/api/axios";
 
@@ -32,7 +32,9 @@ function Users() {
 
   const [form, setForm] = useState<UserForm>(initialUserForm);
 
-  // ESCUCHA EVENTOS DE SIGNALR
+  const firstSearchRender = useRef(true);
+  const isFirstLoad = useRef(true);
+
   useEffect(() => {
     const handleStatus = (event: Event) => {
       const e = event as CustomEvent<{
@@ -42,9 +44,7 @@ function Users() {
 
       setUsers((prev) =>
         prev.map((u) =>
-          u.id === e.detail.userId
-            ? { ...u, isOnline: e.detail.isOnline }
-            : u
+          u.id === e.detail.userId ? { ...u, isOnline: e.detail.isOnline } : u
         )
       );
     };
@@ -57,25 +57,23 @@ function Users() {
   }, []);
 
   useEffect(() => {
-  const handleForceLogout = () => {
-    toast.error("Tu sesión ha sido cerrada.");
+    const handleForceLogout = () => {
+      toast.error("Tu sesión ha sido cerrada.");
+      localStorage.removeItem("token");
+      window.location.href = "/login";
+    };
 
-    // limpiar token
-    localStorage.removeItem("token");
+    window.addEventListener("ForceLogout", handleForceLogout);
 
-    // redirigir al login
-    window.location.href = "/login";
-  };
+    return () => {
+      window.removeEventListener("ForceLogout", handleForceLogout);
+    };
+  }, []);
 
-  window.addEventListener("ForceLogout", handleForceLogout);
-
-  return () => {
-    window.removeEventListener("ForceLogout", handleForceLogout);
-  };
-}, []);
-
-  const getUsers = async (currentPage = page) => {
-    setLoading(true);
+  const getUsers = async (currentPage = page, showSkeleton = false) => {
+    if (isFirstLoad.current || showSkeleton) {
+      setLoading(true);
+    }
 
     try {
       const response = await api.get("/users", {
@@ -92,39 +90,56 @@ function Users() {
       console.error("Error al listar usuarios", error);
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   };
 
-const getRoles = async () => {
-  try {
-    const response = await api.get("/roles", {
-      params: {
-        page: 1,
-        perPage: 100,
-      },
-    });
+  const getRoles = async () => {
+    try {
+      const response = await api.get("/roles", {
+        params: {
+          page: 1,
+          perPage: 100,
+        },
+      });
 
-    setRoles(response.data?.data ?? []);
-  } catch (error: any) {
-    toast.error(
-      error.response?.data?.message || "Error al listar roles."
-    );
-  }
-};
+      setRoles(response.data?.data ?? []);
+    } catch (error: any) {
+      toast.error(error.response?.data?.message || "Error al listar roles.");
+    }
+  };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     getRoles();
   }, []);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    getUsers(page);
+    getUsers(page, true);
   }, [page]);
 
+  useEffect(() => {
+    if (firstSearchRender.current) {
+      firstSearchRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (page === 1) {
+        getUsers(1, false);
+      } else {
+        setPage(1);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
   const handleSearch = () => {
-    setPage(1);
-    getUsers(1);
+    if (page === 1) {
+      getUsers(1, false);
+    } else {
+      setPage(1);
+    }
   };
 
   const openCreateModal = () => {
@@ -159,116 +174,113 @@ const getRoles = async () => {
     setDeleteOpen(true);
   };
 
-const handleSubmit = async () => {
-  setSaving(true);
+  const handleSubmit = async () => {
+    setSaving(true);
 
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const payload: any = {
-      username: form.username.trim(),
-      name: form.name.trim(),
-      email: form.email.trim(),
-      birthDate: form.birthDate || null,
-      documentType: form.documentType,
-      documentNumber: form.documentNumber.trim(),
-      roleId: form.roleId,
-      isActive: form.isActive,
-    };
+    try {
+      const payload: any = {
+        username: form.username.trim(),
+        name: form.name.trim(),
+        email: form.email.trim(),
+        birthDate: form.birthDate || null,
+        documentType: form.documentType,
+        documentNumber: form.documentNumber.trim(),
+        roleId: form.roleId,
+        isActive: form.isActive,
+      };
 
-    if (form.password.trim()) {
-      payload.password = form.password.trim();
-    }
-
-    if (editingUser) {
-      await api.put(`/users/${editingUser.id}`, payload);
-
-      toast.success("Usuario actualizado correctamente.", {
-        id: "save-user",
-      });
-    } else {
-      await api.post("/users", {
-        ...payload,
-        password: form.password.trim(),
-      });
-
-      toast.success("Usuario creado correctamente.", {
-        id: "save-user",
-      });
-    }
-
-    setFormOpen(false);
-    await getUsers(page);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    toast.error(
-      error.response?.data?.message || "No se pudo guardar el usuario.",
-      {
-        id: "save-user",
+      if (form.password.trim()) {
+        payload.password = form.password.trim();
       }
-    );
-  } finally {
-    setSaving(false);
-  }
-};
-const handleDeactivate = async () => {
-  if (!deletingUser) return;
 
-  setSaving(true);
+      if (editingUser) {
+        await api.put(`/users/${editingUser.id}`, payload);
 
-  toast.loading("Cambiando estado...", {
-    id: "status-user",
-  });
+        toast.success("Usuario actualizado correctamente.", {
+          id: "save-user",
+        });
+      } else {
+        await api.post("/users", {
+          ...payload,
+          password: form.password.trim(),
+        });
 
-  try {
-    await api.patch(`/users/${deletingUser.id}/status`);
+        toast.success("Usuario creado correctamente.", {
+          id: "save-user",
+        });
+      }
 
-    toast.success("Estado actualizado.", {
+      setFormOpen(false);
+      await getUsers(page, false);
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "No se pudo guardar el usuario.",
+        { id: "save-user" }
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeactivate = async () => {
+    if (!deletingUser) return;
+
+    setSaving(true);
+
+    toast.loading("Cambiando estado...", {
       id: "status-user",
     });
 
-    setDeleteOpen(false);
-    setDeletingUser(null);
+    try {
+      await api.patch(`/users/${deletingUser.id}/status`);
 
-    await getUsers(page);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    toast.error(
-      error.response?.data?.message || "No se pudo cambiar el estado.",
-      { id: "status-user" }
-    );
-  } finally {
-    setSaving(false);
-  }
-};
-const handleDelete = async () => {
-  if (!deletingUser) return;
+      toast.success("Estado actualizado.", {
+        id: "status-user",
+      });
 
-  setSaving(true);
+      setDeleteOpen(false);
+      setDeletingUser(null);
 
-  toast.loading("Eliminando usuario...", {
-    id: "delete-user",
-  });
+      await getUsers(page, false);
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "No se pudo cambiar el estado.",
+        { id: "status-user" }
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
-  try {
-    await api.delete(`/users/${deletingUser.id}`);
+  const handleDelete = async () => {
+    if (!deletingUser) return;
 
-    toast.success("Usuario eliminado correctamente.", {
+    setSaving(true);
+
+    toast.loading("Eliminando usuario...", {
       id: "delete-user",
     });
 
-    setDeleteOpen(false);
-    setDeletingUser(null);
+    try {
+      await api.delete(`/users/${deletingUser.id}`);
 
-    await getUsers(page);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  } catch (error: any) {
-    toast.error(error.response?.data?.message || "No se pudo eliminar el usuario.", {
-      id: "delete-user",
-    });
-  } finally {
-    setSaving(false);
-  }
-};
+      toast.success("Usuario eliminado correctamente.", {
+        id: "delete-user",
+      });
+
+      setDeleteOpen(false);
+      setDeletingUser(null);
+
+      await getUsers(page, false);
+    } catch (error: any) {
+      toast.error(
+        error.response?.data?.message || "No se pudo eliminar el usuario.",
+        { id: "delete-user" }
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <Layout title="Usuarios" subtitle="Gestión de usuarios del sistema">

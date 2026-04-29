@@ -85,22 +85,22 @@ function QuotesTable({
   return (
     <Card className="rounded-3xl">
       <CardContent className="p-5">
-        <div className="mb-5 grid gap-3 md:grid-cols-[1fr_240px]">
-          <div className="relative">
+        <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+  <div className="relative w-full max-w-md">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
             <Input
               placeholder="Buscar por número, cliente o documento..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10"
+              className="pl-10 h-10"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 rounded-md border border-input bg-background px-3 text-sm outline-none"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none md:w-44"
           >
             <option value="">Todos los estados</option>
             <option value="PENDING">Pendiente</option>

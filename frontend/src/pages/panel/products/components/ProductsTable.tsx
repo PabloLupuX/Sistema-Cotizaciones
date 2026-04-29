@@ -27,6 +27,8 @@ type Props = {
   products: Product[];
   search: string;
   setSearch: (value: string) => void;
+  statusFilter: string;
+  setStatusFilter: (value: string) => void;
   loading: boolean;
   page: number;
   totalPages: number;
@@ -39,6 +41,8 @@ function ProductsTable({
   products,
   search,
   setSearch,
+  statusFilter,
+  setStatusFilter,
   loading,
   page,
   totalPages,
@@ -49,15 +53,27 @@ function ProductsTable({
   return (
     <Card className="rounded-3xl border-none shadow-sm">
       <CardContent className="space-y-4 p-5">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
 
-          <Input
-            placeholder="Buscar por nombre, descripción o SKU..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
+            <Input
+              placeholder="Buscar por nombre, descripción o SKU..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-10 h-10"
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none md:w-44"
+          >
+            <option value="">Todos</option>
+            <option value="active">Activos</option>
+            <option value="inactive">Inactivos</option>
+          </select>
         </div>
 
         <div className="overflow-hidden rounded-2xl border">
@@ -139,9 +155,7 @@ function ProductsTable({
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="capitalize">
-                      {product.unit}
-                    </TableCell>
+                    <TableCell className="capitalize">{product.unit}</TableCell>
 
                     <TableCell>
                       S/ {Number(product.basePrice).toFixed(2)}

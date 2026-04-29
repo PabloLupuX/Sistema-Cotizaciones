@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
@@ -31,14 +31,19 @@ function Roles() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
 
-  const getRoles = async () => {
-    setLoading(true);
+  const firstSearchRender = useRef(true);
+  const isFirstLoad = useRef(true);
+
+  const getRoles = async (currentPage = page, showSkeleton = false) => {
+    if (isFirstLoad.current || showSkeleton) {
+      setLoading(true);
+    }
 
     try {
       const response = await api.get("/roles", {
         params: {
           search,
-          page,
+          page: currentPage,
           perPage,
         },
       });
@@ -50,6 +55,7 @@ function Roles() {
       toast.error("No se pudieron cargar los roles.");
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   };
 
@@ -64,12 +70,37 @@ function Roles() {
   };
 
   useEffect(() => {
-    getRoles();
+    getRoles(page, true);
   }, [page]);
 
   useEffect(() => {
     getPermissions();
   }, []);
+
+  useEffect(() => {
+    if (firstSearchRender.current) {
+      firstSearchRender.current = false;
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      if (page === 1) {
+        getRoles(1, false);
+      } else {
+        setPage(1);
+      }
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const handleSearch = () => {
+    if (page === 1) {
+      getRoles(1, false);
+    } else {
+      setPage(1);
+    }
+  };
 
   const openCreateModal = () => {
     setEditingRole(null);
@@ -126,7 +157,8 @@ function Roles() {
       setOpen(false);
       setEditingRole(null);
       setForm(initialRoleForm);
-      await getRoles();
+
+      await getRoles(page, false);
     } catch (error: any) {
       toast.error(error.response?.data?.message || "No se pudo guardar el rol.", {
         id: "save-role",
@@ -153,7 +185,7 @@ function Roles() {
         page={page}
         totalPages={totalPages}
         setPage={setPage}
-        onSearch={getRoles}
+        onSearch={handleSearch}
         onEdit={openEditModal}
         onDelete={openDeleteModal}
       />
@@ -173,7 +205,7 @@ function Roles() {
         open={deleteOpen}
         setOpen={setDeleteOpen}
         role={roleToDelete}
-        onSuccess={getRoles}
+        onSuccess={() => getRoles(page, false)}
       />
     </Layout>
   );

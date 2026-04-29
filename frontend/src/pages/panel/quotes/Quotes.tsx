@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
 
@@ -37,7 +37,8 @@ function Quotes() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
+const firstFilterRender = useRef(true);
+const isFirstLoad = useRef(true);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [openView, setOpenView] = useState(false);
@@ -53,35 +54,47 @@ const [searchParams, setSearchParams] = useSearchParams();
     );
   };
 
-  const getQuotes = async () => {
+const getQuotes = async () => {
+  if (isFirstLoad.current) {
     setLoading(true);
-
-    try {
-      const response = await api.get("/quotes", {
-        params: {
-          search,
-          status: statusFilter || null,
-          page,
-          perPage: 10,
-        },
-      });
-
-      setQuotes(response.data?.data ?? []);
-      setTotalPages(response.data?.totalPages ?? 1);
-    } catch (error: any) {
-      toast.error(
-        getApiErrorMessage(error, "No se pudieron cargar las cotizaciones.")
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-useEffect(() => {
-  if (searchParams.get("create") === "1") {
-    openCreateModal();
-    setSearchParams({});
   }
-}, [searchParams]);
+
+
+
+  try {
+    const response = await api.get("/quotes", {
+      params: {
+        search,
+        status: statusFilter || null,
+        page,
+        perPage: 10,
+      },
+    });
+
+    setQuotes(response.data?.data ?? []);
+    setTotalPages(response.data?.totalPages ?? 1);
+  } catch (error: any) {
+    toast.error(
+      getApiErrorMessage(error, "No se pudieron cargar las cotizaciones.")
+    );
+  } finally {
+    setLoading(false);
+    isFirstLoad.current = false;
+  }
+};
+
+useEffect(() => {
+  getQuotes();
+}, [page]);
+
+useEffect(() => {
+  const timer = setTimeout(() => {
+    setPage(1);
+    getQuotes();
+  }, 400);
+
+  return () => clearTimeout(timer);
+}, [search, statusFilter]);
   const getClients = async () => {
     const response = await api.get("/clients", {
       params: {

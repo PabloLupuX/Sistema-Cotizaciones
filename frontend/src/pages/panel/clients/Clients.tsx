@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Layout from "@/components/layout/Layout";
 import api from "@/api/axios";
 
@@ -16,6 +16,7 @@ import DeleteClientDialog from "./components/DeleteClientDialog";
 function Clients() {
   const [clients, setClients] = useState<Client[]>([]);
   const [search, setSearch] = useState("");
+  const [clientTypeFilter, setClientTypeFilter] = useState("");
 
   const [page, setPage] = useState(1);
   const [perPage] = useState(10);
@@ -24,6 +25,9 @@ function Clients() {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const firstFilterRender = useRef(true);
+  const isFirstLoad = useRef(true);
+
   const [formOpen, setFormOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
@@ -31,7 +35,7 @@ function Clients() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
 
   const [form, setForm] = useState<ClientForm>(initialClientForm);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+
   const getApiErrorMessage = (error: any, fallback: string) => {
     return (
       error?.response?.data?.message ||
@@ -39,40 +43,52 @@ function Clients() {
       fallback
     );
   };
-  const loadClients = async () => {
-    try {
-      setLoading(true);
 
+  const loadClients = async (currentPage = page) => {
+    if (isFirstLoad.current) {
+      setLoading(true);
+    }
+
+    try {
       const response = await api.get("/clients", {
         params: {
-          search,
-          page,
+          search: search || undefined,
+          clientType: clientTypeFilter || undefined,
+          page: currentPage,
           perPage,
         },
       });
 
       setClients(response.data?.data ?? []);
       setTotalPages(response.data?.totalPages ?? 1);
-    } catch {
-      toast.error("Error al cargar los clientes");
+    } catch (error: any) {
+      toast.error(getApiErrorMessage(error, "Error al cargar los clientes"));
     } finally {
       setLoading(false);
+      isFirstLoad.current = false;
     }
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadClients();
+    loadClients(page);
   }, [page]);
 
   useEffect(() => {
+    if (firstFilterRender.current) {
+      firstFilterRender.current = false;
+      return;
+    }
+
     const timeout = setTimeout(() => {
-      setPage(1);
-      loadClients();
+      if (page === 1) {
+        loadClients(1);
+      } else {
+        setPage(1);
+      }
     }, 400);
 
     return () => clearTimeout(timeout);
-  }, [search]);
+  }, [search, clientTypeFilter]);
 
   const openCreate = () => {
     setEditingClient(null);
@@ -87,13 +103,10 @@ function Clients() {
       clientType: client.clientType,
       documentType: client.documentType,
       documentNumber: client.documentNumber ?? "",
-
       firstName: client.firstName ?? "",
       lastName: client.lastName ?? "",
-
       businessName: client.businessName ?? "",
       tradeName: client.tradeName ?? "",
-
       phone: client.phone ?? "",
       email: client.email ?? "",
       address: client.address ?? "",
@@ -106,50 +119,52 @@ function Clients() {
     setSelectedClient(client);
     setDeleteOpen(true);
   };
-const validateClientForm = () => {
-  const documentNumber = form.documentNumber.trim();
 
-  if (!documentNumber) {
-    toast.error("Ingrese el número de documento.");
-    return false;
-  }
+  const validateClientForm = () => {
+    const documentNumber = form.documentNumber.trim();
 
-  if (form.documentType === "DNI" && documentNumber.length !== 8) {
-    toast.error("El DNI debe tener 8 dígitos.");
-    return false;
-  }
-
-  if (form.documentType === "RUC" && documentNumber.length !== 11) {
-    toast.error("El RUC debe tener 11 dígitos.");
-    return false;
-  }
-
-  if (form.clientType === "PERSON") {
-    if (!form.firstName.trim()) {
-      toast.error("Ingrese los nombres del cliente.");
+    if (!documentNumber) {
+      toast.error("Ingrese el número de documento.");
       return false;
     }
 
-    if (!form.lastName.trim()) {
-      toast.error("Ingrese los apellidos del cliente.");
+    if (form.documentType === "DNI" && documentNumber.length !== 8) {
+      toast.error("El DNI debe tener 8 dígitos.");
       return false;
     }
-  }
 
-  if (form.clientType === "COMPANY") {
-    if (!form.businessName.trim()) {
-      toast.error("Ingrese la razón social.");
+    if (form.documentType === "RUC" && documentNumber.length !== 11) {
+      toast.error("El RUC debe tener 11 dígitos.");
       return false;
     }
-  }
 
-  return true;
-};
+    if (form.clientType === "PERSON") {
+      if (!form.firstName.trim()) {
+        toast.error("Ingrese los nombres del cliente.");
+        return false;
+      }
+
+      if (!form.lastName.trim()) {
+        toast.error("Ingrese los apellidos del cliente.");
+        return false;
+      }
+    }
+
+    if (form.clientType === "COMPANY") {
+      if (!form.businessName.trim()) {
+        toast.error("Ingrese la razón social.");
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const handleSubmit = async () => {
-     if (!validateClientForm()) return;
+    if (!validateClientForm()) return;
 
-  try {
-    setSaving(true);
+    try {
+      setSaving(true);
 
       const payload = {
         ...form,
@@ -160,24 +175,27 @@ const validateClientForm = () => {
           form.clientType === "COMPANY" ? form.businessName.trim() : null,
         tradeName: form.clientType === "COMPANY" ? form.tradeName.trim() : null,
         phone: form.phone.trim() || null,
-email: form.email.trim() || null,
-address: form.address.trim() || null,
+        email: form.email.trim() || null,
+        address: form.address.trim() || null,
       };
 
       if (editingClient) {
         const response = await api.put(`/clients/${editingClient.id}`, payload);
-        toast.success(response.data?.message ?? "Cliente actualizado correctamente");
+        toast.success(
+          response.data?.message ?? "Cliente actualizado correctamente"
+        );
       } else {
         const response = await api.post("/clients", payload);
-        toast.success(response.data?.message ?? "Cliente registrado correctamente");
+        toast.success(
+          response.data?.message ?? "Cliente registrado correctamente"
+        );
       }
 
       setFormOpen(false);
       setEditingClient(null);
       setForm(initialClientForm);
 
-      await loadClients();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await loadClients(page);
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Error al guardar el cliente"));
     } finally {
@@ -197,8 +215,7 @@ address: form.address.trim() || null,
       setDeleteOpen(false);
       setSelectedClient(null);
 
-      await loadClients();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await loadClients(page);
     } catch (error: any) {
       toast.error(getApiErrorMessage(error, "Error al eliminar el cliente"));
     } finally {
@@ -222,11 +239,12 @@ address: form.address.trim() || null,
         clients={clients}
         search={search}
         setSearch={setSearch}
+        clientTypeFilter={clientTypeFilter}
+        setClientTypeFilter={setClientTypeFilter}
         loading={loading}
         page={page}
         totalPages={totalPages}
         setPage={setPage}
-        onSearch={loadClients}
         onEdit={openEdit}
         onDelete={openDelete}
       />
