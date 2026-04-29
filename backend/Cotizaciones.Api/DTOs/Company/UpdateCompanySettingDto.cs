@@ -8,33 +8,49 @@ namespace Cotizaciones.Api.Dtos.Company
         public int Id { get; set; }
 
         [Required]
-        [MaxLength(11)]
+        [RegularExpression(@"^\d{11}$", ErrorMessage = "El RUC debe tener 11 dígitos")]
         public string Ruc { get; set; } = string.Empty;
 
         [Required]
         [MaxLength(200)]
         public string BusinessName { get; set; } = string.Empty;
 
-        public string? TradeName { get; set; }
-        public string? Address { get; set; }
+        [Required]
+        public string TradeName { get; set; } = string.Empty;
 
-        public string? Department { get; set; }
-        public string? Province { get; set; }
-        public string? District { get; set; }
+        [Required]
+        public string Address { get; set; } = string.Empty;
 
-        public string? Phone { get; set; }
-        public string? Cellphone { get; set; }
+        [Required]
+        public string Department { get; set; } = string.Empty;
 
-        [EmailAddress]
-        public string? Email { get; set; }
+        [Required]
+        public string Province { get; set; } = string.Empty;
 
-        public string? Website { get; set; }
+        [Required]
+        public string District { get; set; } = string.Empty;
 
+        [Required]
+        public string Phone { get; set; } = string.Empty;
+
+        public string? Cellphone { get; set; } // OPCIONAL
+
+        [Required]
+        [EmailAddress(ErrorMessage = "Correo inválido")]
+        public string Email { get; set; } = string.Empty;
+
+        public string? Website { get; set; } // OPCIONAL
+
+        [Required]
+        [Range(1, 365)]
         public int QuoteValidDays { get; set; }
 
-        public string? QuoteTerms { get; set; }
-        public string? FooterText { get; set; }
+        [Required]
+        public string QuoteTerms { get; set; } = string.Empty;
 
-        public string? LogoUrl { get; set; }
+        [Required]
+        public string FooterText { get; set; } = string.Empty;
+
+        public string? LogoUrl { get; set; } // OPCIONAL
     }
 }

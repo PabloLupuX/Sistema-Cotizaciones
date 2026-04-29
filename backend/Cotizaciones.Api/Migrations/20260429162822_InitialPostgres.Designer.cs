@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Cotizaciones.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260429051425_InitialCreate")]
-    partial class InitialCreate
+    [Migration("20260429162822_InitialPostgres")]
+    partial class InitialPostgres
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

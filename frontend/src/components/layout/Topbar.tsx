@@ -27,7 +27,7 @@ interface TopbarProps {
   subtitle?: string;
 }
 
-function Topbar({ sidebarOpen, onToggleSidebar, title, subtitle }: TopbarProps){
+function Topbar({ sidebarOpen, onToggleSidebar, title, subtitle }: TopbarProps) {
   const navigate = useNavigate();
   const [darkMode, setDarkMode] = useState(false);
 
@@ -80,13 +80,13 @@ function Topbar({ sidebarOpen, onToggleSidebar, title, subtitle }: TopbarProps){
         </Button>
 
         <div>
-       <p className="text-sm text-muted-foreground">
-  {subtitle || "Panel principal"}
-</p>
+          <p className="text-sm text-muted-foreground">
+            {subtitle || "Panel principal"}
+          </p>
 
-<h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-  {title || "Dashboard"}
-</h2>
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {title || "Dashboard"}
+          </h2>
         </div>
       </div>
 
@@ -141,13 +141,12 @@ function Topbar({ sidebarOpen, onToggleSidebar, title, subtitle }: TopbarProps){
           </DropdownMenuItem>
 
           <DropdownMenuItem
-            onClick={() => alert("Configuraciones próximamente")}
+            onClick={() => navigate("/settings")}
             className="cursor-pointer rounded-xl"
           >
             <Settings className="mr-2 h-4 w-4" />
             Configuraciones
           </DropdownMenuItem>
-
           <DropdownMenuSeparator />
 
           <DropdownMenuItem

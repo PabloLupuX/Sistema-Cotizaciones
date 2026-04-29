@@ -51,24 +51,25 @@ function ProductsTable({
   onDelete,
 }: Props) {
   return (
-    <Card className="rounded-3xl border-none shadow-sm">
+    <Card className="rounded-3xl border border-border bg-card shadow-sm">
       <CardContent className="space-y-4 p-5">
+        {/* BUSCADOR + FILTRO */}
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="relative w-full max-w-md">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
 
             <Input
               placeholder="Buscar por nombre, descripción o SKU..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-10 h-10"
+              className="h-10 pl-10"
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm outline-none md:w-44"
+            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm outline-none md:w-44"
           >
             <option value="">Todos</option>
             <option value="active">Activos</option>
@@ -76,10 +77,11 @@ function ProductsTable({
           </select>
         </div>
 
-        <div className="overflow-hidden rounded-2xl border">
+        {/* TABLA */}
+        <div className="overflow-hidden rounded-2xl border border-border">
           <Table>
             <TableHeader>
-              <TableRow className="bg-slate-50">
+              <TableRow className="bg-muted/40">
                 <TableHead>Producto / Servicio</TableHead>
                 <TableHead>Tipo</TableHead>
                 <TableHead>Unidad</TableHead>
@@ -90,6 +92,7 @@ function ProductsTable({
             </TableHeader>
 
             <TableBody>
+              {/* LOADING */}
               {loading &&
                 Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={index}>
@@ -117,32 +120,34 @@ function ProductsTable({
                   </TableRow>
                 ))}
 
+              {/* EMPTY */}
               {!loading && products.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={6}
-                    className="h-24 text-center text-slate-500"
+                    className="h-24 text-center text-muted-foreground"
                   >
                     No se encontraron productos o servicios.
                   </TableCell>
                 </TableRow>
               )}
 
+              {/* DATA */}
               {!loading &&
                 products.map((product) => (
                   <TableRow key={product.id}>
                     <TableCell>
                       <div>
-                        <p className="font-medium text-slate-800">
+                        <p className="font-medium text-foreground">
                           {product.name}
                         </p>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-muted-foreground">
                           {product.sku || "Sin SKU"}
                         </p>
 
                         {product.description && (
-                          <p className="mt-1 line-clamp-1 text-xs text-slate-400">
+                          <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
                             {product.description}
                           </p>
                         )}
@@ -151,13 +156,17 @@ function ProductsTable({
 
                     <TableCell>
                       <Badge variant="secondary">
-                        {product.type === "Product" ? "Producto" : "Servicio"}
+                        {product.type === "Product"
+                          ? "Producto"
+                          : "Servicio"}
                       </Badge>
                     </TableCell>
 
-                    <TableCell className="capitalize">{product.unit}</TableCell>
+                    <TableCell className="capitalize text-foreground">
+                      {product.unit}
+                    </TableCell>
 
-                    <TableCell>
+                    <TableCell className="text-foreground">
                       S/ {Number(product.basePrice).toFixed(2)}
                     </TableCell>
 
@@ -176,7 +185,7 @@ function ProductsTable({
                           variant="ghost"
                           onClick={() => onEdit(product)}
                         >
-                          <Pencil className="h-4 w-4 text-slate-500" />
+                          <Pencil className="h-4 w-4 text-muted-foreground" />
                         </Button>
 
                         <Button
@@ -184,7 +193,7 @@ function ProductsTable({
                           variant="ghost"
                           onClick={() => onDelete(product)}
                         >
-                          <Trash2 className="h-4 w-4 text-slate-500" />
+                          <Trash2 className="h-4 w-4 text-muted-foreground" />
                         </Button>
                       </div>
                     </TableCell>
@@ -194,8 +203,9 @@ function ProductsTable({
           </Table>
         </div>
 
+        {/* PAGINACIÓN */}
         <div className="flex items-center justify-between">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Página {page} de {totalPages}
           </p>
 

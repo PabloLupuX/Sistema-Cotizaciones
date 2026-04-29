@@ -65,7 +65,7 @@ function UsersTable({
           </div>
         </div>
 
-        <div className="overflow-hidden border">
+        <div className="overflow-hidden border  rounded-2xl">
           <Table>
             <TableHeader>
               <TableRow>
