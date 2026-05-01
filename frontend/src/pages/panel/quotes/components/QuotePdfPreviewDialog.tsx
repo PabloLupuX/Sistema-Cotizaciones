@@ -24,7 +24,7 @@ function QuotePdfPreviewDialog({
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-<DialogContent className="w-[95vw] max-w-75 h-[80vh] flex flex-col">
+<DialogContent className="w-[95vw] !max-w-[900px] h-[90vh] flex flex-col rounded-3xl">
             <DialogHeader>
           <DialogTitle>Vista previa del PDF</DialogTitle>
         </DialogHeader>
