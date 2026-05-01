@@ -69,9 +69,25 @@ namespace Cotizaciones.Api.Controllers
             });
         }
 
-        [HttpDelete("{id}")]
+        [HttpPatch("{id}/toggle-active")]
+        [Authorize(Policy = "edit_item")]
+        public async Task<IActionResult> ToggleActive(int id)
+        {
+            var result = await _productService.ToggleActiveAsync(id);
+
+            if (!result.Success)
+                return NotFound(new { message = result.Message });
+
+            return Ok(new
+            {
+                message = result.Message,
+                data = result.Data
+            });
+        }
+
+        [HttpDelete("{id}/hard")]
         [Authorize(Policy = "delete_item")]
-        public async Task<IActionResult> DeleteProduct(int id)
+        public async Task<IActionResult> HardDelete(int id)
         {
             var result = await _productService.DeleteProductAsync(id);
 

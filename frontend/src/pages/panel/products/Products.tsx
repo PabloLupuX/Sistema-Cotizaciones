@@ -35,6 +35,7 @@ function Products() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const getApiErrorMessage = (error: any, fallback: string) => {
     return error?.response?.data?.message || error?.response?.data?.title || fallback;
   };
@@ -61,6 +62,7 @@ function Products() {
 
       setProducts(response.data?.data ?? []);
       setTotalPages(response.data?.totalPages ?? 1);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(
         getApiErrorMessage(
@@ -75,7 +77,9 @@ function Products() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     getProducts(page);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page]);
 
   useEffect(() => {
@@ -175,6 +179,7 @@ function Products() {
       setForm(initialProductForm);
 
       await getProducts(page);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (error: any) {
       toast.error(
         getApiErrorMessage(error, "No se pudo guardar el producto o servicio."),
@@ -185,38 +190,63 @@ function Products() {
     }
   };
 
-  const handleConfirmDelete = async () => {
-    if (!productToDelete) return;
+  const handleToggleActive = async () => {
+  if (!productToDelete) return;
 
-    setDeleting(true);
+  setDeleting(true);
 
-    toast.loading("Desactivando producto o servicio...", {
+  toast.loading("Actualizando estado...", { id: "toggle-product" });
+
+  try {
+    await api.patch(`/products/${productToDelete.id}/toggle-active`);
+
+    toast.success("Estado actualizado correctamente.", {
+      id: "toggle-product",
+    });
+
+    setOpenDelete(false);
+    setProductToDelete(null);
+
+    await getProducts(page);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    toast.error(
+      getApiErrorMessage(error, "No se pudo actualizar el estado."),
+      { id: "toggle-product" }
+    );
+  } finally {
+    setDeleting(false);
+  }
+};
+
+  const handledDelete = async () => {
+  if (!productToDelete) return;
+
+  setDeleting(true);
+
+  toast.loading("Eliminando producto...", { id: "delete-product" });
+
+  try {
+    await api.delete(`/products/${productToDelete.id}/hard`);
+
+    toast.success("Producto eliminado permanentemente.", {
       id: "delete-product",
     });
 
-    try {
-      await api.delete(`/products/${productToDelete.id}`);
+    setOpenDelete(false);
+    setProductToDelete(null);
 
-      toast.success("Producto o servicio desactivado correctamente.", {
-        id: "delete-product",
-      });
-
-      setOpenDelete(false);
-      setProductToDelete(null);
-
-      await getProducts(page);
-    } catch (error: any) {
-      toast.error(
-        getApiErrorMessage(
-          error,
-          "No se pudo desactivar el producto o servicio."
-        ),
-        { id: "delete-product" }
-      );
-    } finally {
-      setDeleting(false);
-    }
-  };
+    await getProducts(page);
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } catch (error: any) {
+    toast.error(
+      getApiErrorMessage(error, "No se pudo eliminar el producto."),
+      { id: "delete-product" }
+    );
+  } finally {
+    setDeleting(false);
+  }
+};
 
   return (
     <Layout
@@ -259,7 +289,8 @@ function Products() {
         setOpen={setOpenDelete}
         product={productToDelete}
         deleting={deleting}
-        onConfirm={handleConfirmDelete}
+        onToggle={handleToggleActive}
+        onDelete={handledDelete}
       />
     </Layout>
   );

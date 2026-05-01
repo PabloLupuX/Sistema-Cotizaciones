@@ -1,5 +1,4 @@
 import { AlertTriangle } from "lucide-react";
-
 import type { Product } from "../types";
 
 import {
@@ -17,7 +16,8 @@ type Props = {
   setOpen: (open: boolean) => void;
   product: Product | null;
   deleting: boolean;
-  onConfirm: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
 };
 
 function DeleteProductDialog({
@@ -25,7 +25,8 @@ function DeleteProductDialog({
   setOpen,
   product,
   deleting,
-  onConfirm,
+  onToggle,
+  onDelete,
 }: Props) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -36,27 +37,52 @@ function DeleteProductDialog({
           </div>
 
           <DialogTitle className="text-xl font-bold">
-            Desactivar producto o servicio
+            Gestionar producto o servicio
           </DialogTitle>
 
           <DialogDescription>
-            Esta acción no eliminará el registro de forma permanente, solo lo
-            marcará como inactivo.
+            Puedes activar/desactivar el registro o eliminarlo permanentemente.
           </DialogDescription>
         </DialogHeader>
 
         <div className="rounded-2xl border bg-slate-50 p-4">
-          <p className="text-sm text-slate-500">Registro seleccionado</p>
-          <p className="mt-1 font-semibold text-slate-800">
-            {product?.name}
-          </p>
-          <p className="text-sm text-slate-500">
-            {product?.type === "Product" ? "Producto" : "Servicio"} ·{" "}
-            {product?.unit}
-          </p>
-        </div>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm text-slate-500">Registro seleccionado</p>
 
-        <div className="flex justify-end gap-3 pt-2">
+              <p className="mt-1 font-semibold text-slate-800">
+                {product?.name}
+              </p>
+
+              <p className="text-sm text-slate-500">
+                {product?.type === "Product" ? "Producto" : "Servicio"} ·{" "}
+                {product?.unit}
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              size="sm"
+              disabled={deleting}
+              onClick={onToggle}
+              variant={product?.isActive ? "outline" : "default"}
+              className={
+                product?.isActive
+                  ? ""
+                  : ""
+              }
+            >
+              {deleting
+                ? product?.isActive
+                  ? "Desactivando..."
+                  : "Activando..."
+                : product?.isActive
+                ? "Desactivar"
+                : "Activar"}
+            </Button>
+          </div>
+        </div>
+        <div className="flex justify-end gap-3 pt-4">
           <Button
             type="button"
             variant="outline"
@@ -69,10 +95,10 @@ function DeleteProductDialog({
           <Button
             type="button"
             disabled={deleting}
-            onClick={onConfirm}
+            onClick={onDelete}
             className="bg-red-600 text-white hover:bg-red-700"
           >
-            {deleting ? "Desactivando..." : "Sí, desactivar"}
+            {deleting ? "Eliminando..." : "Eliminar"}
           </Button>
         </div>
       </DialogContent>

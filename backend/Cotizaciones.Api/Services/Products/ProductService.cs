@@ -161,12 +161,29 @@ namespace Cotizaciones.Api.Services.Products
             if (product == null)
                 return ServiceResult<bool>.Fail("Producto o servicio no encontrado");
 
-            product.IsActive = false;
+            _context.Products.Remove(product);
+            await _context.SaveChangesAsync();
+
+            return ServiceResult<bool>.Ok(true, "Producto eliminado permanentemente");
+        }
+        public async Task<ServiceResult<ProductResponseDto>> ToggleActiveAsync(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+
+            if (product == null)
+                return ServiceResult<ProductResponseDto>.Fail("Producto o servicio no encontrado");
+
+            product.IsActive = !product.IsActive;
             product.UpdatedAt = DateTime.UtcNow;
 
             await _context.SaveChangesAsync();
 
-            return ServiceResult<bool>.Ok(true, "Producto o servicio desactivado correctamente");
+            return ServiceResult<ProductResponseDto>.Ok(
+                ProductMapper.ToResponse(product),
+                product.IsActive
+                    ? "Producto activado correctamente"
+                    : "Producto desactivado correctamente"
+            );
         }
     }
 }
