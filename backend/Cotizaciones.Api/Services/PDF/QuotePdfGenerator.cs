@@ -5,13 +5,20 @@ using Cotizaciones.Api.Models;
 
 public static class QuotePdfGenerator
 {
-    private static readonly string PrimaryBlue = "#1A56A0";
-    private static readonly string LightBlue   = "#E8F0FB";
-    private static readonly string White        = "#FFFFFF";
-    private static readonly string DarkText     = "#1A1A1A";
-    private static readonly string MutedText    = "#666666";
-    private static readonly string BorderColor  = "#D0D8E8";
-    private static readonly string RowAlt       = "#F4F7FC";
+    // ── PALETA EXECUTIVE BLUE ────────────────────────────────────────────────
+    private static readonly string AccentBlue    = "#2563EB"; // acento principal (azul claro)
+    private static readonly string AccentLight   = "#EFF6FF"; // fondo suave azul
+    private static readonly string AccentBorder  = "#BFDBFE"; // borde azul claro
+    private static readonly string AccentStrip   = "#2563EB"; // barra lateral / footer
+    private static readonly string DarkText      = "#111827"; // texto principal
+    private static readonly string MutedText     = "#6B7280"; // texto secundario
+    private static readonly string LabelText     = "#9CA3AF"; // etiquetas pequeñas
+    private static readonly string White         = "#FFFFFF";
+    private static readonly string RowAlt        = "#F9FAFB"; // fila alterna
+    private static readonly string BorderGray    = "#E5E7EB"; // bordes neutros
+    private static readonly string SectionLine   = "#F3F4F6"; // líneas internas
+
+    private static readonly HttpClient _httpClient = new();
 
     public static byte[] Generate(Quote quote, CompanySetting company)
     {
@@ -27,104 +34,66 @@ public static class QuotePdfGenerator
 
                 // ════════════════════════════════════════════════════════════
                 // HEADER
-                // Estructura:
-                //   [BARRA AZUL SUPERIOR]
-                //   [COTIZACIÓN | NRO | NÚMERO]   ← franja full-width
-                //   [LOGO | datos empresa (izq)]  [FECHA / VÁLIDO HASTA (der)]
-                //   [LÍNEA SEPARADORA]
                 // ════════════════════════════════════════════════════════════
                 page.Header().Column(hCol =>
                 {
-                    // 1) Barra decorativa superior
-                    hCol.Item().Height(5).Background(PrimaryBlue);
+                    // ── Franja lateral izquierda simulada como barra superior ──
+                    // En QuestPDF no hay layout de columna lateral en header,
+                    // así que usamos una barra superior delgada de acento.
+                    hCol.Item().Height(11).Background(AccentBlue);
 
-                    // 2) Franja COTIZACIÓN / NRO / NÚMERO — full width
+                    // ── Cuerpo del header: Logo+Empresa (izq) | N° cotización (der) ──
                     hCol.Item()
-                        .Background(PrimaryBlue)
-                        .Row(titleRow =>
+                        .Background(White)
+                        .PaddingHorizontal(28).PaddingTop(20).PaddingBottom(16)
+                        .Row(headerRow =>
                         {
-                            // "COTIZACIÓN" — ocupa el espacio central
-                            titleRow.RelativeItem()
-                                    .PaddingVertical(8).PaddingLeft(28)
-                                    .AlignMiddle()
-                                    .Text("COTIZACIÓN")
-                                    .FontSize(14).Bold().FontColor(White);
-
-                            // Separador vertical blanco
-                            titleRow.ConstantItem(1)
-                                    .PaddingVertical(6)
-                                    .Background(White);
-
-                            // "NRO" label
-                            titleRow.ConstantItem(60)
-                                    .Background("#1565C0")
-                                    .PaddingVertical(8).PaddingHorizontal(10)
-                                    .AlignCenter().AlignMiddle()
-                                    .Text("NRO")
-                                    .FontSize(8).Bold().FontColor(White);
-
-                            // Separador
-                            titleRow.ConstantItem(1)
-                                    .PaddingVertical(6)
-                                    .Background(White);
-
-                            // Número de cotización
-                            titleRow.ConstantItem(120)
-                                    .Background("#0D47A1")
-                                    .PaddingVertical(8).PaddingHorizontal(10)
-                                    .AlignCenter().AlignMiddle()
-                                    .Text(quote.Number)
-                                    .FontSize(10).Bold().FontColor(White);
-                        });
-
-                    // 3) Cuerpo del header: Logo + datos empresa (izq) | Fecha (der)
-                    hCol.Item()
-                        .PaddingHorizontal(28).PaddingVertical(16)
-                        .Row(bodyRow =>
-                        {
-                            // ── LOGO ─────────────────────────────────────────
-                            bodyRow.ConstantItem(88).Column(logoCol =>
+                            // LOGO
+                            headerRow.ConstantItem(80).Column(logoCol =>
                             {
                                 logoCol.Item()
-                                       .Width(76).Height(76)
-                                       .Border(1).BorderColor(BorderColor)
-                                       .Background(LightBlue)
-                                       .Element(el =>
-                                       {
-                                           if (!string.IsNullOrEmpty(company.LogoUrl)
-                                               && File.Exists(company.LogoUrl))
-                                           {
-                                               el.AlignCenter().AlignMiddle()
-                                                 .Padding(4)
-                                                 .Image(company.LogoUrl)
-                                                 .FitArea();
-                                           }
-                                           else
-                                           {
-                                               el.AlignCenter().AlignMiddle()
-                                                 .Text(GetInitials(company.BusinessName))
-                                                 .FontSize(24).Bold().FontColor(PrimaryBlue);
-                                           }
-                                       });
+                                    .Width(70).Height(70)
+                                    .Border(1).BorderColor(AccentBorder)
+                                    .Background(AccentLight)
+                                    .Element(el =>
+                                    {
+                                        byte[]? logoBytes = null;
+                                        if (!string.IsNullOrEmpty(company.LogoUrl))
+                                        {
+                                            if (File.Exists(company.LogoUrl))
+                                                logoBytes = File.ReadAllBytes(company.LogoUrl);
+                                            else if (Uri.TryCreate(company.LogoUrl, UriKind.Absolute, out var uri)
+                                                     && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                                            {
+                                                try { logoBytes = _httpClient.GetByteArrayAsync(company.LogoUrl).GetAwaiter().GetResult(); }
+                                                catch { logoBytes = null; }
+                                            }
+                                        }
+
+                                        if (logoBytes != null)
+                                            el.AlignCenter().AlignMiddle().Padding(4).Image(logoBytes).FitArea();
+                                        else
+                                            el.AlignCenter().AlignMiddle()
+                                              .Text(GetInitials(company.BusinessName))
+                                              .FontSize(20).Bold().FontColor(AccentBlue);
+                                    });
                             });
 
-                            // ── DATOS DE LA EMPRESA (columna izquierda) ───────
-                            bodyRow.RelativeItem().PaddingLeft(12).Column(companyCol =>
+                            // DATOS DE EMPRESA
+                            headerRow.RelativeItem().PaddingLeft(10).Column(companyCol =>
                             {
-                                // Nombre de empresa
                                 companyCol.Item()
                                           .Text(company.BusinessName)
-                                          .FontSize(12).Bold().FontColor(PrimaryBlue);
+                                          .FontSize(15).Bold().FontColor(DarkText);
 
                                 if (!string.IsNullOrEmpty(company.TradeName))
                                 {
                                     companyCol.Item().Height(2);
-                                    companyCol.Item()
-                                              .Text(company.TradeName)
+                                    companyCol.Item().Text(company.TradeName)
                                               .FontSize(8).FontColor(MutedText);
                                 }
 
-                                companyCol.Item().Height(8);
+                                companyCol.Item().Height(6);
 
                                 // Campos en una sola columna, compactos
                                 CompanyField(companyCol, "RUC",       company.Ruc);
@@ -136,33 +105,67 @@ public static class QuotePdfGenerator
                                 CompanyField(companyCol, "DIRECCIÓN", addr);
                             });
 
-                            // ── FECHA / VÁLIDO HASTA (columna derecha) ────────
-                            bodyRow.ConstantItem(160).Column(dateCol =>
+                            // N° COTIZACIÓN + FECHAS (derecha)
+                            headerRow.ConstantItem(170).Column(numCol =>
                             {
-                                dateCol.Item().Height(4);
-                                DateField(dateCol, "FECHA",
-                                    quote.IssueDate.ToString("dd/MM/yyyy"));
-                                dateCol.Item().Height(5);
-                                DateField(dateCol, "VÁLIDO HASTA",
-                                    quote.ExpirationDate != default
-                                        ? quote.ExpirationDate.ToString("dd/MM/yyyy")
-                                        : $"{company.QuoteValidDays} días");
+                                // Label pequeño
+                                numCol.Item().AlignRight()
+                                      .Text("COTIZACIÓN")
+                                      .FontSize(8).FontColor(LabelText)
+                                      .LetterSpacing(0.08f);
 
+                                numCol.Item().Height(2);
+
+                                // Número grande en azul
+                                numCol.Item().AlignRight()
+                                      .Text(quote.Number)
+                                      .FontSize(22).Bold().FontColor(AccentBlue);
+
+                                numCol.Item().Height(6);
+
+                                // Fechas como pares compactos
+                                numCol.Item().Height(8);
+
+                                numCol.Item().Row(dateRow =>
+                                {
+                                    dateRow.RelativeItem();
+
+                                    dateRow.ConstantItem(80).Column(c =>
+                                        DateBox(c, "EMISIÓN",
+                                            quote.IssueDate.ToString("dd/MM/yyyy")));
+
+                                    dateRow.ConstantItem(6);
+
+                                    dateRow.ConstantItem(80).Column(c =>
+                                        DateBox(c, "VÁLIDO HASTA",
+                                            quote.ExpirationDate != default
+                                                ? quote.ExpirationDate.ToString("dd/MM/yyyy")
+                                                : $"{company.QuoteValidDays} días"));
+                                });
+
+                                // Badge de estado (solo si no es PENDING)
                                 if (quote.Status != "PENDING")
                                 {
-                                    dateCol.Item().Height(8);
-                                    dateCol.Item()
+                                    numCol.Item().Height(8);
+                                    numCol.Item().AlignRight()
                                            .Background(StatusColor(quote.Status))
-                                           .Padding(5).AlignCenter()
+                                           .Padding(5)
                                            .Text(quote.Status)
-                                           .FontSize(9).Bold().FontColor(White);
+                                           .FontSize(8.5f).Bold().FontColor(White);
                                 }
                             });
                         });
 
-                    // 4) Línea separadora inferior
-                    hCol.Item().PaddingHorizontal(28).Height(1.5f).Background(PrimaryBlue);
-                    hCol.Item().Height(8);
+                    // ── Separador con acento azul ──
+                    hCol.Item().PaddingHorizontal(28)
+                        .Row(sepRow =>
+                        {
+                            // Línea gruesa azul a la izquierda (simula el acento lateral)
+                            sepRow.ConstantItem(3).Height(2).Background(AccentBlue);
+                            sepRow.RelativeItem().Height(2).Background(BorderGray);
+                        });
+
+                    hCol.Item().Height(10);
                 });
 
                 // ════════════════════════════════════════════════════════════
@@ -173,81 +176,90 @@ public static class QuotePdfGenerator
                     col.Spacing(0);
 
                     // ── CLIENTE ───────────────────────────────────────────────
-                    col.Item().Column(clientSection =>
+                    col.Item().Column(clientSec =>
                     {
-                        SectionHeader(clientSection, "CLIENTE");
-                        clientSection.Item()
-                                     .Border(1).BorderColor(BorderColor)
-                                     .Padding(12)
-                                     .Row(r =>
+                        // Título de sección con acento lateral
+                        SectionHeader(clientSec, "CLIENTE");
+
+                        clientSec.Item()
+                                 .Background(RowAlt)
+                                 .Border(1).BorderColor(BorderGray)
+                                 .BorderLeft(3).BorderColor(AccentBlue)
+                                 .Padding(12)
+                                 .Row(r =>
+                                 {
+                                     r.RelativeItem().Column(c =>
                                      {
-                                         r.RelativeItem().Column(c =>
-                                         {
-                                             ClientField(c, "NOMBRE",   quote.Client.FullName);
-                                             if (!string.IsNullOrEmpty(quote.Client.DocumentNumber))
-                                                 ClientField(c, "NRO DOC", quote.Client.DocumentNumber);
-                                             if (!string.IsNullOrEmpty(quote.Client.Address))
-                                                 ClientField(c, "DIRECCIÓN", quote.Client.Address);
-                                         });
-                                         r.ConstantItem(24);
-                                         r.RelativeItem().Column(c =>
-                                         {
-                                             if (!string.IsNullOrEmpty(quote.Client.Phone))
-                                                 ClientField(c, "TELÉFONO", quote.Client.Phone);
-                                             if (!string.IsNullOrEmpty(quote.Client.Email))
-                                                 ClientField(c, "CORREO", quote.Client.Email);
-                                         });
+                                         ClientField(c, "NOMBRE", quote.Client.FullName);
+
+                                            c.Item().Height(4);
+
+                                         if (!string.IsNullOrEmpty(quote.Client.DocumentNumber))
+                                             ClientField(c, "NRO DOC",   quote.Client.DocumentNumber);
+                                         if (!string.IsNullOrEmpty(quote.Client.Address))
+                                             ClientField(c, "DIRECCIÓN", quote.Client.Address);
                                      });
+
+                                     r.ConstantItem(20);
+
+                                     r.RelativeItem().Column(c =>
+                                     {
+                                         if (!string.IsNullOrEmpty(quote.Client.Phone))
+                                             ClientField(c, "TELÉFONO", quote.Client.Phone);
+                                         if (!string.IsNullOrEmpty(quote.Client.Email))
+                                             ClientField(c, "CORREO",   quote.Client.Email);
+                                     });
+                                 });
                     });
 
-                    col.Item().Height(14);
+                    col.Item().Height(16);
 
                     // ── DETALLE ───────────────────────────────────────────────
-                    col.Item().Column(tableSection =>
+                    col.Item().Column(tableSec =>
                     {
-                        SectionHeader(tableSection, "DETALLE");
+                        SectionHeader(tableSec, "DETALLE");
 
-                        tableSection.Item().Table(table =>
+                        tableSec.Item().Table(table =>
                         {
-                            // A4 width = 595pt  |  PaddingHorizontal(28) × 2 = 56pt
-                            // Available content width = 539pt
-                            // Columns: # (30) | Descripción (255) | Cant. (74) | Precio (90) | Total (90)
-                            // Total = 30 + 255 + 74 + 90 + 90 = 539 ✓
+                            // A4 = 595pt | Margin(28×2) = 56pt → 539pt disponibles
+                            // # (28) | Descripción (257) | Cant. (64) | Precio (95) | Total (95)
+                            // = 539 ✓
                             table.ColumnsDefinition(cols =>
                             {
-                                cols.ConstantColumn(30);   // #
-                                cols.ConstantColumn(255);  // Descripción
-                                cols.ConstantColumn(74);   // Cant.
-                                cols.ConstantColumn(90);   // Precio Unit.
-                                cols.ConstantColumn(90);   // Total
+                                cols.ConstantColumn(28);   // #
+                                cols.ConstantColumn(257);  // Descripción
+                                cols.ConstantColumn(64);   // Cant.
+                                cols.ConstantColumn(95);   // Precio Unit.
+                                cols.ConstantColumn(95);   // Total
                             });
 
+                            // Encabezado
                             table.Header(header =>
                             {
                                 header.Cell()
-                                      .Background(PrimaryBlue)
-                                      .PaddingVertical(7).PaddingHorizontal(6).AlignCenter()
-                                      .Text("#").FontSize(8).Bold().FontColor(White);
+                                      .Background(AccentBlue)
+                                      .PaddingVertical(8).PaddingHorizontal(8).AlignCenter()
+                                      .Text("#").FontSize(8).Bold().FontColor(White).LetterSpacing(0.04f);
 
                                 header.Cell()
-                                      .Background(PrimaryBlue)
-                                      .PaddingVertical(7).PaddingLeft(6)
-                                      .Text("DESCRIPCIÓN").FontSize(8).Bold().FontColor(White);
+                                      .Background(AccentBlue)
+                                      .PaddingVertical(8).PaddingHorizontal(8)
+                                      .Text("DESCRIPCIÓN").FontSize(8).Bold().FontColor(White).LetterSpacing(0.04f);
 
                                 header.Cell()
-                                      .Background(PrimaryBlue)
-                                      .PaddingVertical(7).PaddingHorizontal(6).AlignCenter()
-                                      .Text("CANT.").FontSize(8).Bold().FontColor(White);
+                                      .Background(AccentBlue)
+                                      .PaddingVertical(8).PaddingHorizontal(8).AlignCenter()
+                                      .Text("CANT.").FontSize(8).Bold().FontColor(White).LetterSpacing(0.04f);
 
                                 header.Cell()
-                                      .Background(PrimaryBlue)
-                                      .PaddingVertical(7).PaddingHorizontal(6).AlignRight()
-                                      .Text("PRECIO UNIT.").FontSize(8).Bold().FontColor(White);
+                                      .Background(AccentBlue)
+                                      .PaddingVertical(8).PaddingHorizontal(8).AlignRight()
+                                      .Text("PRECIO UNIT.").FontSize(8).Bold().FontColor(White).LetterSpacing(0.04f);
 
                                 header.Cell()
-                                      .Background(PrimaryBlue)
-                                      .PaddingVertical(7).PaddingHorizontal(6).AlignRight()
-                                      .Text("TOTAL").FontSize(8).Bold().FontColor(White);
+                                      .Background(AccentBlue)
+                                      .PaddingVertical(8).PaddingHorizontal(8).AlignRight()
+                                      .Text("TOTAL").FontSize(8).Bold().FontColor(White).LetterSpacing(0.04f);
                             });
 
                             int idx = 1;
@@ -255,113 +267,149 @@ public static class QuotePdfGenerator
                             {
                                 string bg = idx % 2 == 0 ? RowAlt : White;
 
+                                // #
                                 table.Cell()
-                                     .Background(bg).BorderBottom(1).BorderColor(BorderColor)
-                                     .PaddingVertical(7).PaddingHorizontal(6).AlignCenter()
-                                     .Text(idx.ToString()).FontSize(8.5f).FontColor(MutedText);
+                                     .Background(bg).BorderBottom(1).BorderColor(SectionLine)
+                                     .PaddingVertical(8).PaddingHorizontal(6).AlignCenter()
+                                     .Text(idx.ToString()).FontSize(8.5f).FontColor(LabelText);
 
+                                // Descripción
                                 table.Cell()
-                                     .Background(bg).BorderBottom(1).BorderColor(BorderColor)
-                                     .PaddingVertical(7).PaddingLeft(6)
+                                     .Background(bg).BorderBottom(1).BorderColor(SectionLine)
+                                     .PaddingVertical(8).PaddingLeft(6)
                                      .Text(item.Name).FontSize(8.5f).FontColor(DarkText);
 
+                                // Cantidad
                                 table.Cell()
-                                     .Background(bg).BorderBottom(1).BorderColor(BorderColor)
-                                     .PaddingVertical(7).PaddingHorizontal(6).AlignCenter()
+                                     .Background(bg).BorderBottom(1).BorderColor(SectionLine)
+                                     .PaddingVertical(8).PaddingHorizontal(6).AlignCenter()
                                      .Text(item.Quantity.ToString()).FontSize(8.5f).FontColor(DarkText);
 
+                                // Precio
                                 table.Cell()
-                                     .Background(bg).BorderBottom(1).BorderColor(BorderColor)
-                                     .PaddingVertical(7).PaddingHorizontal(6).AlignRight()
-                                     .Text($"S/ {item.Price:0.00}").FontSize(8.5f).FontColor(DarkText);
+                                     .Background(bg).BorderBottom(1).BorderColor(SectionLine)
+                                     .PaddingVertical(8).PaddingHorizontal(6).AlignRight()
+                                     .Text($"S/ {item.Price:0.00}").FontSize(8.5f).FontColor(MutedText);
 
+                                // Total
                                 table.Cell()
-                                     .Background(bg).BorderBottom(1).BorderColor(BorderColor)
-                                     .PaddingVertical(7).PaddingHorizontal(6).AlignRight()
-                                     .Text($"S/ {item.Total:0.00}").FontSize(8.5f).FontColor(DarkText);
+                                     .Background(bg).BorderBottom(1).BorderColor(SectionLine)
+                                     .PaddingVertical(8).PaddingHorizontal(6).AlignRight()
+                                     .Text($"S/ {item.Total:0.00}").FontSize(8.5f).Bold().FontColor(DarkText);
 
                                 idx++;
                             }
                         });
                     });
 
-                    col.Item().Height(14);
+                    col.Item().Height(18);
 
-                    // ── TOTALS ────────────────────────────────────────────────
+                    // ── TOTALES + NOTAS ────────────────────────────────────────
                     col.Item().Row(totalsRow =>
                     {
+                        // NOTAS (izquierda)
                         totalsRow.RelativeItem().Column(notesCol =>
                         {
                             if (!string.IsNullOrEmpty(quote.Notes))
                             {
-                                notesCol.Item().Text("NOTAS").FontSize(8).Bold().FontColor(PrimaryBlue);
-                                notesCol.Item().Height(4);
+                                SectionHeader(notesCol, "NOTAS");
                                 notesCol.Item()
-                                        .Background(LightBlue).Padding(10)
+                                        .Background(RowAlt)
+                                        .Border(1).BorderColor(BorderGray)
+                                        .Padding(10)
                                         .Text(quote.Notes).FontSize(8.5f).FontColor(MutedText);
                             }
                         });
 
-                        totalsRow.ConstantItem(20);
+                        totalsRow.ConstantItem(22);
 
-                        totalsRow.ConstantItem(230).Column(totalsCol =>
+                        // TOTALES (derecha) — tabla bordeada con fondo
+                        totalsRow.ConstantItem(210).Column(totalsCol =>
                         {
-                            TotalsRow(totalsCol, "SUBTOTAL",  $"S/ {quote.Subtotal:0.00}", false, LightBlue, DarkText);
-                            if (quote.Discount > 0)
-                                TotalsRow(totalsCol, "DESCUENTO", $"- S/ {quote.Discount:0.00}", false, White, DarkText);
-                            TotalsRow(totalsCol, "IGV (18%)", $"S/ {quote.Tax:0.00}",      false, LightBlue, DarkText);
-                            TotalsRow(totalsCol, "TOTAL",     $"S/ {quote.Total:0.00}",    true,  PrimaryBlue, White);
+                            // Caja con borde
+                            totalsCol.Item()
+                                     .Border(1).BorderColor(BorderGray)
+                                     .Column(innerCol =>
+                                     {
+                                         TotalsRow(innerCol, "SUBTOTAL",
+                                             $"S/ {quote.Subtotal:0.00}", false);
+
+                                         if (quote.Discount > 0)
+                                             TotalsRow(innerCol, "DESCUENTO",
+                                                 $"– S/ {quote.Discount:0.00}", false, isDiscount: true);
+
+                                         TotalsRow(innerCol, "IGV (18%)",
+                                             $"S/ {quote.Tax:0.00}", false);
+
+                                         // Fila TOTAL con fondo azul
+                                         innerCol.Item()
+                                                 .Background(AccentBlue)
+                                                 .Row(r =>
+                                                 {
+                                                     r.RelativeItem()
+                                                      .PaddingVertical(11).PaddingHorizontal(14)
+                                                      .Text("TOTAL")
+                                                      .FontSize(13).Bold().FontColor(White);
+
+                                                     r.AutoItem()
+                                                      .PaddingVertical(11).PaddingHorizontal(14)
+                                                      .AlignRight()
+                                                      .Text($"S/ {quote.Total:0.00}")
+                                                      .FontSize(13).Bold().FontColor(White);
+                                                 });
+                                     });
                         });
                     });
 
-                    col.Item().Height(20);
+                    col.Item().Height(22);
 
-                    // ── TERMS ─────────────────────────────────────────────────
+                    // ── TÉRMINOS Y CONDICIONES ────────────────────────────────
                     if (!string.IsNullOrEmpty(company.QuoteTerms))
                     {
                         col.Item().Column(termsCol =>
                         {
-                            termsCol.Item().Text("TÉRMINOS Y CONDICIONES")
-                                    .FontSize(8).Bold().FontColor(PrimaryBlue);
-                            termsCol.Item().Height(4);
+                            SectionHeader(termsCol, "TÉRMINOS Y CONDICIONES");
                             termsCol.Item()
-                                    .Background(RowAlt).Border(1).BorderColor(BorderColor).Padding(10)
+                                    .Background(RowAlt).Border(1).BorderColor(BorderGray).Padding(10)
                                     .Text(company.QuoteTerms).FontSize(8).FontColor(MutedText);
                         });
-                        col.Item().Height(16);
+                        col.Item().Height(18);
                     }
 
                     // ── FIRMAS ────────────────────────────────────────────────
                     col.Item().Row(sigRow =>
                     {
-                        // Izquierda — cliente
+                        // Cliente
                         sigRow.RelativeItem().Column(c =>
                         {
-                            c.Item().Height(44);
+                            c.Item().Height(40);
                             c.Item()
-                             .BorderTop(1).BorderColor(BorderColor).PaddingTop(5)
+                             .BorderTop(1).BorderColor(BorderGray).PaddingTop(6)
                              .AlignCenter()
-                             .Text("Firma del Cliente")
-                             .FontSize(8).FontColor(MutedText);
+                             .Text("FIRMA DEL CLIENTE")
+                             .FontSize(7.5f).FontColor(LabelText)
+                             .LetterSpacing(0.06f);
                         });
 
                         sigRow.ConstantItem(40);
 
-                        // Derecha — empresa
+                        // Empresa
                         sigRow.RelativeItem().Column(c =>
                         {
-                            c.Item().Height(44);
+                            c.Item().Height(40);
                             c.Item()
-                             .BorderTop(1).BorderColor(BorderColor).PaddingTop(5)
+                             .BorderTop(1).BorderColor(BorderGray).PaddingTop(6)
                              .Column(sig =>
                              {
                                  sig.Item().AlignCenter()
-                                    .Text(company.BusinessName)
-                                    .FontSize(8).Bold().FontColor(DarkText);
+                                    .Text(company.BusinessName.ToUpper())
+                                    .FontSize(7.5f).Bold().FontColor(DarkText)
+                                    .LetterSpacing(0.06f);
                                  sig.Item().Height(2);
                                  sig.Item().AlignCenter()
-                                    .Text("Autorizado por la empresa")
-                                    .FontSize(7.5f).FontColor(MutedText);
+                                    .Text("AUTORIZADO POR LA EMPRESA")
+                                    .FontSize(7f).FontColor(LabelText)
+                                    .LetterSpacing(0.04f);
                              });
                         });
                     });
@@ -371,8 +419,8 @@ public static class QuotePdfGenerator
                 // FOOTER
                 // ════════════════════════════════════════════════════════════
                 page.Footer()
-                    .Background(PrimaryBlue)
-                    .PaddingVertical(10).PaddingHorizontal(28)
+                    .Background(AccentStrip)
+                    .PaddingVertical(11).PaddingHorizontal(28)
                     .Row(footerRow =>
                     {
                         footerRow.RelativeItem().AlignMiddle()
@@ -409,92 +457,120 @@ public static class QuotePdfGenerator
 
     private static string StatusColor(string status) => status switch
     {
-        "APPROVED" => "#2E7D32",
-        "REJECTED" => "#C62828",
-        "EXPIRED"  => "#E65100",
-        _          => "#1A56A0"
+        "APPROVED" => "#16A34A",
+        "REJECTED" => "#DC2626",
+        "EXPIRED"  => "#EA580C",
+        _          => AccentBlue
     };
 
+    /// <summary>Título de sección con barra lateral azul + texto uppercase</summary>
     private static void SectionHeader(ColumnDescriptor col, string title)
     {
         col.Item()
-           .Background(PrimaryBlue)
-           .PaddingVertical(6).PaddingHorizontal(10)
-           .Text(title).FontSize(10).Bold().FontColor(White);
+           .PaddingBottom(6)
+           .Row(r =>
+           {
+               // Barra lateral de acento
+               r.ConstantItem(3).Background(AccentBlue);
+               r.ConstantItem(8);
+               r.RelativeItem().AlignMiddle()
+                .Text(title)
+                .FontSize(8.5f).Bold().FontColor("#374151")
+                .LetterSpacing(0.08f);
+           });
     }
 
-    // Campos de empresa: label pequeño + valor, espaciado controlado
+    /// <summary>Campo de empresa: label gris + valor</summary>
     private static void CompanyField(ColumnDescriptor col, string label, string? value)
     {
         if (string.IsNullOrEmpty(value)) return;
 
         col.Item().Row(r =>
         {
-            r.ConstantItem(66)
+            r.ConstantItem(62)
              .Text(label)
-             .FontSize(7f).Bold().FontColor(MutedText);
+             .FontSize(7f).Bold().FontColor(LabelText)
+             .LetterSpacing(0.06f);
 
             r.RelativeItem()
              .Text(value)
              .FontSize(7.5f).FontColor(DarkText);
         });
 
-        // Espacio entre campos — suficiente para respirar, no demasiado
-        col.Item().Height(4);
+        col.Item().Height(3);
     }
 
-    private static void DateField(ColumnDescriptor col, string label, string value)
+    /// <summary>Par de fecha inline (label muted + valor bold)</summary>
+    private static void DatePairRow(ColumnDescriptor col, string label, string value)
     {
-        col.Item().Row(r =>
+        col.Item().AlignRight().Row(r =>
         {
-            r.ConstantItem(76)
-             .Background(LightBlue).Padding(6)
-             .AlignMiddle()
-             .Text(label).FontSize(7.5f).Bold().FontColor(PrimaryBlue);
+            r.AutoItem()
+             .Text($"{label}  ")
+             .FontSize(7.5f).FontColor(LabelText);
 
-            r.RelativeItem()
-             .Border(1).BorderColor(BorderColor).Padding(6)
-             .AlignMiddle()
-             .Text(value).FontSize(8.5f).Bold().FontColor(DarkText);
+            r.AutoItem()
+             .Text(value)
+             .FontSize(8.5f).Bold().FontColor(DarkText);
         });
     }
 
+    /// <summary>Campo de cliente: label gris small + valor</summary>
     private static void ClientField(ColumnDescriptor col, string label, string? value)
     {
         if (string.IsNullOrEmpty(value)) return;
-        col.Item().PaddingBottom(5).Row(r =>
+        col.Item().PaddingBottom(4).Row(r =>
         {
-            r.ConstantItem(72)
-             .Text(label).FontSize(7.5f).Bold().FontColor(MutedText);
+            r.ConstantItem(70)
+             .Text(label).FontSize(7.5f).Bold().FontColor(LabelText)
+             .LetterSpacing(0.05f);
 
             r.RelativeItem()
              .Text(value).FontSize(8.5f).FontColor(DarkText);
         });
     }
 
+    /// <summary>Fila de totales (subtotal / IGV)</summary>
     private static void TotalsRow(ColumnDescriptor col, string label, string value,
-        bool isTotal, string bgColor, string textColor)
+        bool isTotal, bool isDiscount = false)
     {
-        col.Item().Row(r =>
-        {
-            var leftText = r.RelativeItem()
-                            .Background(bgColor)
-                            .PaddingVertical(isTotal ? 9 : 6)
-                            .PaddingHorizontal(12)
-                            .Text(label)
-                            .FontSize(isTotal ? 10 : 8.5f)
-                            .FontColor(textColor);
-            if (isTotal) leftText.Bold();
+        col.Item()
+           .BorderBottom(1).BorderColor(SectionLine)
+           .Row(r =>
+           {
+               r.RelativeItem()
+                .Background(RowAlt)
+                .PaddingVertical(7).PaddingHorizontal(14)
+                .Text(label)
+                .FontSize(8.5f).FontColor(MutedText);
 
-            var rightText = r.ConstantItem(110)
-                             .Background(bgColor)
-                             .PaddingVertical(isTotal ? 9 : 6)
-                             .PaddingHorizontal(12)
-                             .AlignRight()
-                             .Text(value)
-                             .FontSize(isTotal ? 10 : 8.5f)
-                             .FontColor(textColor);
-            if (isTotal) rightText.Bold();
-        });
+               r.ConstantItem(105)
+                .PaddingVertical(7).PaddingHorizontal(14)
+                .AlignRight()
+                .Text(value)
+                .FontSize(8.5f)
+                .FontColor(isDiscount ? "#111827" : DarkText);
+           });
     }
+    private static void DateBox(ColumnDescriptor col, string label, string value)
+{
+    col.Item()
+       .Border(1).BorderColor(AccentBorder)
+       .Background(AccentLight)
+       .Column(inner =>
+       {
+           inner.Item()
+                .PaddingTop(4)
+                .AlignCenter()
+                .Text(label)
+                .FontSize(7).Bold().FontColor(LabelText)
+                .LetterSpacing(0.05f);
+
+           inner.Item()
+                .PaddingBottom(6)
+                .AlignCenter()
+                .Text(value)
+                .FontSize(9).Bold().FontColor(DarkText);
+       });
+}
 }
